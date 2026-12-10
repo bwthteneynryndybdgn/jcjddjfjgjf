@@ -23,51 +23,27 @@ const toStylistUpper = (text) => {
     return text.split('').map(char => uppercaseMap[char] || char).join('');
 };
 
-function extractDownloadInfo(payload, fallbackTitle) {
-    const root = payload?.data?.data || payload?.result?.data || payload?.result || payload?.data || payload || {};
-    const dlObj = root?.download || payload?.download || {};
+function isYouTubeUrl(str = '') {
+    return /(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)/i.test(String(str || ''));
+}
 
-    const downloadUrl =
-        dlObj?.url ||
-        dlObj?.downloadUrl ||
-        root?.url ||
-        root?.downloadUrl ||
-        root?.download_url ||
-        root?.mp4 ||
-        payload?.url ||
-        payload?.downloadUrl ||
-        payload?.download_url ||
-        null;
-
-    const title =
-        root?.title ||
-        dlObj?.title ||
-        payload?.title ||
-        fallbackTitle;
-
-    const fileName =
-        dlObj?.filename ||
-        dlObj?.fileName ||
-        root?.filename ||
-        root?.fileName ||
-        `${title}.mp4`;
-
-    const quality =
-        dlObj?.quality ||
-        root?.quality ||
-        null;
-
-    return { downloadUrl, title, fileName, quality };
+function extractYouTubeId(input = '') {
+    const str = String(input || '').trim();
+    const match = str.match(/(?:v=|\/shorts\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (match) return match[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(str)) return str;
+    return null;
 }
 
 // ==================== HELPER FUNCTION FOR DETAILS & MEDIA ====================
-async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, isDocument = true) {
-    const videoUrl = selectedMedia.url || `https://youtube.com/watch?v=${selectedMedia.videoId}`;
+async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, isDocument = true, quality = '360') {
+    const videoId = selectedMedia.videoId || extractYouTubeId(selectedMedia.url || '');
+    const videoUrl = selectedMedia.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
     const mediaTitle = selectedMedia.title || typeName;
-    const thumbnail = selectedMedia.thumbnail || selectedMedia.image || (selectedMedia.videoId ? `https://i.ytimg.com/vi/${selectedMedia.videoId}/hqdefault.jpg` : "");
-    const duration = selectedMedia.timestamp || selectedMedia.duration || "N/A";
-    const views = selectedMedia.views ? selectedMedia.views.toLocaleString() : "N/A";
-    const authorName = selectedMedia.author?.name || "Unknown Channel";
+    const thumbnail = selectedMedia.thumbnail || selectedMedia.image || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '');
+    const duration = selectedMedia.timestamp || selectedMedia.duration || 'N/A';
+    const views = selectedMedia.views ? selectedMedia.views.toLocaleString() : 'N/A';
+    const authorName = selectedMedia.author?.name || selectedMedia.channel || 'Unknown Channel';
 
     let infoText = `❖ ── ✦ *${toStylistUpper(typeName)} Details* ✦ ── ❖\n\n`;
     infoText += `╔═════ ⌈ *⚡ ${toStylistUpper('Media Info')}* ⌋ ═════✧\n`;
@@ -78,21 +54,37 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, is
     infoText += `╚══════════════════════✧\n\n`;
     infoText += `> 💫 _${toStylistUpper('Video is downloading, please wait...')}_`;
 
+    let sentInfoCard = false;
     if (thumbnail) {
-        await conn.sendMessage(from, {
-            image: { url: thumbnail },
-            caption: infoText,
-            contextInfo: { mentionedJid: [mek.sender] }
-        }, { quoted: mek });
-    } else {
+        try {
+            const thumbRes = await axios.get(thumbnail, {
+                responseType: 'arraybuffer',
+                timeout: 20000,
+                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            });
+            const thumbBuf = Buffer.from(thumbRes.data);
+            if (thumbBuf.length > 0) {
+                await conn.sendMessage(from, {
+                    image: thumbBuf,
+                    caption: infoText,
+                    contextInfo: { mentionedJid: [mek.sender] }
+                }, { quoted: mek });
+                sentInfoCard = true;
+            }
+        } catch (thumbErr) {
+            console.log('Info thumbnail fetch warning:', thumbErr.message);
+        }
+    }
+
+    if (!sentInfoCard) {
         await conn.sendMessage(from, {
             text: infoText,
             contextInfo: { mentionedJid: [mek.sender] }
         }, { quoted: mek });
     }
 
-    const api = `https://jerrycoder.oggyapi.workers.dev/down/ytmp4?url=${encodeURIComponent(videoUrl)}`;
-    const { data } = await axios.get(api, {
+    const api = `https://vajiraofc-apis.vercel.app/api/ytmp4?url=${encodeURIComponent(videoUrl)}&quality=${encodeURIComponent(quality)}&apikey=VajiraOfc`;
+    const response = await axios.get(api, {
         timeout: 90000,
         headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
@@ -100,44 +92,57 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, is
         }
     });
 
-    const { downloadUrl, title: finalTitle, fileName: rawFileName, quality } = extractDownloadInfo(data, mediaTitle);
+    const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+    const dlInfo = data?.data?.download || {};
+    const downloadUrl = dlInfo?.url || data?.data?.url || data?.url;
 
-    if (!downloadUrl || typeof downloadUrl !== 'string' || !downloadUrl.startsWith('http')) {
-        return conn.sendMessage(from, { text: `❌ *${toStylistUpper('Download link not found')}:* ${finalTitle}` }, { quoted: mek });
+    if (!data?.success || !downloadUrl || typeof downloadUrl !== 'string' || !downloadUrl.startsWith('http')) {
+        await conn.sendMessage(from, { react: { text: '❌', key: mek.key } });
+        return conn.sendMessage(from, {
+            text: `❌ *${toStylistUpper('Download link not found')}:* ${mediaTitle}`
+        }, { quoted: mek });
     }
 
-    const safeFileName = String(rawFileName || `${finalTitle}.mp4`).replace(/[/\\?%*:|"<>]/g, '').trim() || 'video.mp4';
+    const finalTitle = data?.data?.title || mediaTitle;
+    const rawFileName = dlInfo?.filename || `${finalTitle}.mp4`;
+    const safeFileName = String(rawFileName).replace(/[/\\?%*:|"<>]/g, '').trim() || 'video.mp4';
 
     let finalCaption = `❖ ── ✦ *${toStylistUpper(typeName)}* ✦ ── ❖\n\n`;
     finalCaption += `╔═════ ⌈ *⚡ ${toStylistUpper('File Info')}* ⌋ ═════✧\n`;
     finalCaption += `║ 📌 *${toStylistUpper('Title')}:* ${finalTitle}\n`;
-    if (quality) finalCaption += `║ 🎞️ *${toStylistUpper('Quality')}:* ${quality}\n`;
+    if (dlInfo?.quality) finalCaption += `║ 🎞️ *${toStylistUpper('Quality')}:* ${dlInfo.quality}\n`;
     finalCaption += `╚══════════════════════✧\n\n`;
     finalCaption += `> 💫 _${toStylistUpper('Powered by Kamran-Md')}_`;
 
-    let thumbBase64 = "";
+    let thumbBase64 = '';
     if (isDocument && thumbnail) {
         try {
-            const thumbBuffer = await axios.get(thumbnail, { responseType: 'arraybuffer', timeout: 20000 }).then(res => res.data);
-            if (thumbBuffer) {
+            const thumbBuffer = await axios.get(thumbnail, {
+                responseType: 'arraybuffer',
+                timeout: 20000,
+                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            }).then(res => res.data);
+            if (thumbBuffer && thumbBuffer.length > 0) {
                 thumbBase64 = Buffer.from(thumbBuffer).toString('base64');
             }
         } catch (err) {
-            console.log("Thumbnail error:", err.message);
+            console.log('Doc thumbnail error:', err.message);
         }
     }
 
     try {
-        const videoBuffer = await axios.get(downloadUrl, {
+        const videoRes = await axios.get(downloadUrl, {
             responseType: 'arraybuffer',
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                'Referer': 'https://jerrycoder.oggyapi.workers.dev/'
+                'Referer': 'https://vajiraofc-apis.vercel.app/'
             },
             timeout: 120000,
             maxContentLength: Infinity,
             maxBodyLength: Infinity
-        }).then(res => res.data);
+        });
+
+        const videoBuffer = Buffer.from(videoRes.data);
 
         if (isDocument) {
             const docPayload = {
@@ -158,7 +163,7 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, is
             }, { quoted: mek });
         }
     } catch (err) {
-        console.log("Buffer send error, falling back to URL:", err.message);
+        console.log('Buffer send error, falling back to URL:', err.message);
         if (isDocument) {
             const docPayload = {
                 document: { url: downloadUrl },
@@ -179,14 +184,34 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, is
         }
     }
 
-    await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    await conn.sendMessage(from, { react: { text: '✅', key: mek.key } });
+}
+
+async function resolveTargetMedia(query) {
+    if (isYouTubeUrl(query)) {
+        const videoId = extractYouTubeId(query);
+        const searchById = videoId ? await yts({ videoId }).catch(() => null) : null;
+        return {
+            title: searchById?.title || 'YouTube Video',
+            url: query,
+            videoId: videoId || '',
+            thumbnail: searchById?.thumbnail || searchById?.image || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : ''),
+            timestamp: searchById?.timestamp || searchById?.duration || 'N/A',
+            views: searchById?.views,
+            author: searchById?.author
+        };
+    }
+
+    const searchRes = await yts(query);
+    const rawResults = searchRes?.videos || searchRes || [];
+    return rawResults;
 }
 
 // ==================== 1. DRAMA COMMAND (Document) ====================
 cmd({
     pattern: "drama",
     alias: ["pakdrama", "dramas"],
-    use: '.drama <drama name>',
+    use: '.drama <drama name or url>',
     desc: "Search drama, show details with photo, and download as Document",
     category: "downloader",
     react: "📺",
@@ -198,15 +223,20 @@ async (conn, mek, m, { from, text, reply }) => {
         if (!query) return reply(`⚠️ *${toStylistUpper('Usage')}:* .drama <drama name>`);
 
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
-        const searchRes = await yts(query);
-        const rawResults = searchRes?.videos || searchRes || [];
-        if (!rawResults.length) return reply(`❌ *${toStylistUpper('No drama found.')}*`);
+        const resolved = await resolveTargetMedia(query);
 
-        const validEpisodes = rawResults.filter(item => (item.seconds || 0) >= 1200);
-        const selected = validEpisodes.length > 0 ? validEpisodes[0] : rawResults[0];
+        let selected;
+        if (Array.isArray(resolved)) {
+            if (!resolved.length) return reply(`❌ *${toStylistUpper('No drama found.')}*`);
+            const validEpisodes = resolved.filter(item => (item.seconds || 0) >= 1200);
+            selected = validEpisodes.length > 0 ? validEpisodes[0] : resolved[0];
+        } else {
+            selected = resolved;
+        }
 
-        await sendMediaWithDetails(conn, mek, from, selected, "Drama", true);
+        await sendMediaWithDetails(conn, mek, from, selected, "Drama", true, "360");
     } catch (e) {
+        try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (_) {}
         reply(`❌ Error: ${e.message}`);
     }
 });
@@ -215,7 +245,7 @@ async (conn, mek, m, { from, text, reply }) => {
 cmd({
     pattern: "cartoon",
     alias: ["cartoons", "kids"],
-    use: '.cartoon <cartoon name>',
+    use: '.cartoon <cartoon name or url>',
     desc: "Search cartoon, show details with photo, and download as Document",
     category: "downloader",
     react: "🧸",
@@ -227,15 +257,20 @@ async (conn, mek, m, { from, text, reply }) => {
         if (!query) return reply(`⚠️ *${toStylistUpper('Usage')}:* .cartoon <cartoon name>`);
 
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
-        const searchRes = await yts(query);
-        const rawResults = searchRes?.videos || searchRes || [];
-        if (!rawResults.length) return reply(`❌ *${toStylistUpper('No cartoon found.')}*`);
+        const resolved = await resolveTargetMedia(query);
 
-        const validEpisodes = rawResults.filter(item => (item.seconds || 0) >= 600);
-        const selected = validEpisodes.length > 0 ? validEpisodes[0] : rawResults[0];
+        let selected;
+        if (Array.isArray(resolved)) {
+            if (!resolved.length) return reply(`❌ *${toStylistUpper('No cartoon found.')}*`);
+            const validEpisodes = resolved.filter(item => (item.seconds || 0) >= 600);
+            selected = validEpisodes.length > 0 ? validEpisodes[0] : resolved[0];
+        } else {
+            selected = resolved;
+        }
 
-        await sendMediaWithDetails(conn, mek, from, selected, "Cartoon", true);
+        await sendMediaWithDetails(conn, mek, from, selected, "Cartoon", true, "360");
     } catch (e) {
+        try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (_) {}
         reply(`❌ Error: ${e.message}`);
     }
 });
@@ -244,7 +279,7 @@ async (conn, mek, m, { from, text, reply }) => {
 cmd({
     pattern: "video",
     alias: ["ytmp4", "song"],
-    use: '.video <song or video name>',
+    use: '.video <song, video name or url>',
     desc: "Search video, show details with photo, and download as Direct Video",
     category: "downloader",
     react: "📥",
@@ -256,13 +291,19 @@ async (conn, mek, m, { from, text, reply }) => {
         if (!query) return reply(`⚠️ *${toStylistUpper('Usage')}:* .video <song name>`);
 
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
-        const searchRes = await yts(query);
-        const rawResults = searchRes?.videos || searchRes || [];
-        if (!rawResults.length) return reply(`❌ *${toStylistUpper('No video found.')}*`);
+        const resolved = await resolveTargetMedia(query);
 
-        const selected = rawResults[0];
-        await sendMediaWithDetails(conn, mek, from, selected, "Video", false);
+        let selected;
+        if (Array.isArray(resolved)) {
+            if (!resolved.length) return reply(`❌ *${toStylistUpper('No video found.')}*`);
+            selected = resolved[0];
+        } else {
+            selected = resolved;
+        }
+
+        await sendMediaWithDetails(conn, mek, from, selected, "Video", false, "360");
     } catch (e) {
+        try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (_) {}
         reply(`❌ Error: ${e.message}`);
     }
 });
