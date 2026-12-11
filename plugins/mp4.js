@@ -1,162 +1,143 @@
-//---------------------------------------------------------------------------
-//           KAMRAN-MD - YOUTUBE PLAY / SONG DOWNLOADER PLUGIN
-//---------------------------------------------------------------------------
-
 import { fileURLToPath } from 'url';
 import { cmd } from '../command.js';
-import axios from 'axios';
+import axios from "axios";
+import yts from "yt-search";
 
 const __filename = fileURLToPath(import.meta.url);
 
-// Helper function for Stylist Badi ABC Text
-const toStylistUpper = (text) => {
-    if (!text || typeof text !== 'string') return '';
-    const uppercaseMap = {
-        'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ғ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ',
-        'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ',
-        's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ',
-        'A': 'ᴀ', 'B': 'ʙ', 'C': 'ᴄ', 'D': 'ᴅ', 'E': 'ᴇ', 'F': 'ғ', 'G': 'ɢ', 'H': 'ʜ', 'I': 'ɪ',
-        'J': 'ᴊ', 'K': 'ᴋ', 'L': 'ʟ', 'M': 'ᴍ', 'N': 'ɴ', 'O': 'ᴏ', 'P': 'ᴘ', 'Q': 'ǫ', 'R': 'ʀ',
-        'S': 's', 'T': 'ᴛ', 'U': 'ᴜ', 'V': 'ᴠ', 'W': 'ᴡ', 'X': 'x', 'Y': 'ʏ', 'Z': 'ᴢ'
-    };
-    return text.split('').map(char => uppercaseMap[char] || char).join('');
-};
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
-cmd({
-    pattern: "play",
-    alias: ["ytplay", "song", "audio"],
-    use: '.play <song name>',
-    desc: "Search song, show details with photo, and download as Audio",
-    category: "downloader",
-    react: "🎵",
-    filename: __filename
-},
-async (conn, mek, m, { from, text, reply }) => {
+function extractVideoId(input) {
+  const shortMatch = input.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+  if (shortMatch) return shortMatch[1];
+
+  const watchMatch = input.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+  if (watchMatch) return watchMatch[1];
+
+  return null;
+}
+
+const APIS = (url) => [
+  `https://kiraxmd-api.vercel.app/api/play?query=${encodeURIComponent(url)}`,
+  `https://xenoytdl-2.vercel.app/api/youtube?url=${encodeURIComponent(url)}`,
+  `https://jerrycoder.oggyapi.workers.dev/down/ytmp3-v1?url=${encodeURIComponent(url)}`,
+  `https://api.siputzx.my.id/api/d/ytmp3?url=${encodeURIComponent(url)}`,
+  `https://eliteprotech-apis.zone.id/ytdown?format=mp3&url=${encodeURIComponent(url)}`,
+];
+
+async function resolveAudioUrl(youtubeUrl) {
+  for (const api of APIS(youtubeUrl)) {
     try {
-        const query = String(text || "").trim();
-        if (!query) return reply(`⚠️ *${toStylistUpper('Usage')}:* .play <song name>`);
+      const res = await axios.get(api, { timeout: 40_000, validateStatus: () => true });
+      const data = res.data;
 
-        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+      const candidate =
+        data?.result?.mp3 ||
+        data?.data?.dl ||
+        data?.data?.download ||
+        data?.download ||
+        data?.url ||
+        data?.result?.download_url ||
+        data?.result?.audio ||
+        data?.result?.url ||
+        (typeof data?.result === "string" ? data.result : null);
 
-        const searchQuery = query.toLowerCase().startsWith("song ") ? query : `Song ${query}`;
-        const api = `https://apiii-xrina.my.id/download/play?q=${encodeURIComponent(searchQuery)}`;
+      if (!candidate || typeof candidate !== "string" || !candidate.startsWith("http")) continue;
 
-        const response = await axios.get(api, {
-            timeout: 60000,
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                'Accept': 'application/json, text/plain, */*'
-            }
+      try {
+        const test = await axios.get(candidate, {
+          responseType: "stream",
+          timeout: 15_000,
+          maxRedirects: 10,
+          validateStatus: () => true,
+          headers: { "User-Agent": "Mozilla/5.0" },
         });
 
-        const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
-        const resData = payload?.data || payload?.result || null;
-
-        if (!payload || payload.status === false || !resData) {
-            await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
-            return reply(`❌ *${toStylistUpper('No song found.')}*`);
+        if (test.status === 200 || test.status === 206) {
+          try { test.data.destroy(); } catch {}
+          return candidate;
         }
+        try { test.data.destroy(); } catch {}
+      } catch {}
+    } catch {}
+  }
+  return null;
+}
 
-        const mediaTitle = resData.title || query;
-        const thumbnail = resData.thumbnail || resData.cover || "";
-        const duration = resData.duration || "N/A";
-        const views = resData.views ? String(resData.views) : "N/A";
-        const authorName = resData.author?.nickname || resData.author?.unique_id || resData.channel || "Unknown Channel";
-        const mediaList = Array.isArray(resData.media) ? resData.media : [];
-        const downloadUrl = resData.music || mediaList.find(u => typeof u === 'string' && u.startsWith('http')) || resData.download_url || resData.url;
+// ─── Core Handler ─────────────────────────────────────────────────────────────
 
-        if (!downloadUrl || typeof downloadUrl !== 'string' || !downloadUrl.startsWith('http')) {
-            await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
-            return reply(`❌ *${toStylistUpper('Download link not found')}:* ${mediaTitle}`);
-        }
+async function handleSong(conn, mek, m, from, input, reply) {
+  await conn.sendMessage(from, { react: { text: "⬇️", key: mek.key } });
+  let url = input;
+  let songInfo = null;
 
-        let infoText = `❖ ── ✦ *${toStylistUpper('Song Details')}* ✦ ── ❖\n\n`;
-        infoText += `╔═════ ⌈ *⚡ ${toStylistUpper('Media Info')}* ⌋ ═════✧\n`;
-        infoText += `║ 📌 *${toStylistUpper('Title')}:* ${mediaTitle}\n`;
-        infoText += `║ 👤 *${toStylistUpper('Channel')}:* ${authorName}\n`;
-        infoText += `║ ⏱️ *${toStylistUpper('Duration')}:* ${duration}\n`;
-        infoText += `║ 👁️ *${toStylistUpper('Views')}:* ${views}\n`;
-        infoText += `╚══════════════════════✧\n\n`;
-        infoText += `> 💫 _${toStylistUpper('Audio is downloading, please wait...')}_`;
+  const id = extractVideoId(input);
+  if (id) {
+    url = `https://www.youtube.com/watch?v=${id}`;
+    try {
+      const info = await yts({ videoId: id });
+      if (info) songInfo = info;
+    } catch {}
+  } else {
+    const search = await yts(input);
+    if (!search?.videos?.length) throw new Error("No results found on YouTube.");
+    songInfo = search.videos[0];
+    url = songInfo.url;
+  }
 
-        let sentInfo = false;
-        if (thumbnail) {
-            try {
-                const thumbRes = await axios.get(thumbnail, {
-                    responseType: 'arraybuffer',
-                    timeout: 20000,
-                    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
-                });
-                const thumbBuffer = Buffer.from(thumbRes.data);
-                if (thumbBuffer.length > 0) {
-                    await conn.sendMessage(from, {
-                        image: thumbBuffer,
-                        caption: infoText,
-                        contextInfo: { mentionedJid: [mek.sender] }
-                    }, { quoted: mek });
-                    sentInfo = true;
-                }
-            } catch (thumbErr) {
-                console.log("Thumbnail fetch warning:", thumbErr.message);
-            }
-        }
+  const title = songInfo?.title || "Unknown Song";
+  const author = songInfo?.author?.name || "Unknown Artist";
+  const thumbnail = songInfo?.thumbnail || songInfo?.image || "";
 
-        if (!sentInfo) {
-            await conn.sendMessage(from, {
-                text: infoText,
-                contextInfo: { mentionedJid: [mek.sender] }
-            }, { quoted: mek });
-        }
+  const audioUrl = await resolveAudioUrl(url);
+  if (!audioUrl) throw new Error("Could not extract audio URL right now. Please try again later.");
 
-        const safeFileName = `${mediaTitle.replace(/[/\\?%*:|"<>]/g, '').trim() || 'song'}.mp3`;
-        const isWebmStream = downloadUrl.includes('mime=audio%2Fwebm') || downloadUrl.includes('.webm');
-        const audioMime = isWebmStream ? 'audio/webm; codecs=opus' : 'audio/mpeg';
+  await conn.sendMessage(
+    from,
+    {
+      audio: { url: audioUrl },
+      mimetype: "audio/mpeg",
+      ptt: false, // Voice note / recording format
+      fileName: `${title}.mp3`,
+      contextInfo: {
+        externalAdReply: {
+          title,
+          body: author,
+          mediaType: 2,
+          thumbnailUrl: thumbnail,
+          sourceUrl: url,
+          renderLargerThumbnail: true,
+          showAdAttribution: false,
+        },
+      },
+    },
+    { quoted: mek }
+  );
+  await conn.sendMessage(from, { react: { text: "🎵", key: mek.key } });
+}
 
-        let finalCaption = `❖ ── ✦ *${toStylistUpper('Song Download')}* ✦ ── ❖\n\n`;
-        finalCaption += `╔═════ ⌈ *⚡ ${toStylistUpper('File Info')}* ⌋ ═════✧\n`;
-        finalCaption += `║ 📌 *${toStylistUpper('Title')}:* ${mediaTitle}\n`;
-        finalCaption += `╚══════════════════════✧\n\n`;
-        finalCaption += `> 💫 _${toStylistUpper('Powered by Kamran-Md')}_`;
+// ─── Commands Register ────────────────────────────────────────────────────────
 
-        try {
-            const audioRes = await axios.get(downloadUrl, {
-                responseType: 'arraybuffer',
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                    'Referer': 'https://www.youtube.com/',
-                    'Origin': 'https://www.youtube.com'
-                },
-                timeout: 120000,
-                maxContentLength: Infinity,
-                maxBodyLength: Infinity
-            });
+const commands = ["song", "play", "yta", "ytmp3"];
 
-            const audioBuffer = Buffer.from(audioRes.data);
-            await conn.sendMessage(from, {
-                audio: audioBuffer,
-                mimetype: audioMime,
-                ptt: false,
-                fileName: safeFileName,
-                caption: finalCaption,
-                contextInfo: { mentionedJid: [mek.sender] }
-            }, { quoted: mek });
-        } catch (audioErr) {
-            console.log("Audio buffer fallback to URL:", audioErr.message);
-            await conn.sendMessage(from, {
-                audio: { url: downloadUrl },
-                mimetype: audioMime,
-                ptt: false,
-                fileName: safeFileName,
-                caption: finalCaption,
-                contextInfo: { mentionedJid: [mek.sender] }
-            }, { quoted: mek });
-        }
-
-        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
-
-    } catch (e) {
-        console.log("Play command error:", e.message);
-        try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (err) {}
-        return reply(`❌ Error: ${e.message}`);
+for (const cmdName of commands) {
+  cmd({
+    pattern: cmdName,
+    alias: [cmdName === "play" ? "audio" : "yt"],
+    desc: "Search & download audio from YouTube as Voice Note",
+    category: "downloader",
+    react: "🎶",
+    filename: __filename
+  }, async (conn, mek, m, { from, text, usedPrefix, command, reply }) => {
+    try {
+      if (!text || !text.trim()) {
+        return reply(`_Usage: ${usedPrefix + command} <song name or YouTube URL>_`);
+      }
+      await handleSong(conn, mek, m, from, text.trim(), reply);
+    } catch (err) {
+      console.error(`[${command.toUpperCase()}]`, err?.message || err);
+      await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+      reply(`❌ _*Download Failed*_ : \n\n⚠️ ${err?.message || "An unexpected error occurred."}`);
     }
-});
+  });
+}
