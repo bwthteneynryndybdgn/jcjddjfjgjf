@@ -35,7 +35,17 @@ function extractYouTubeId(input = '') {
     return null;
 }
 
-function pickVideoStream(payload, fallbackUrl) {
+function formatDurationSafe(rawDuration) {
+    if (!rawDuration) return 'N/A';
+    if (typeof rawDuration === 'object') {
+        return rawDuration.timestamp || (rawDuration.seconds ? `${rawDuration.seconds}s` : 'N/A');
+    }
+    const text = String(rawDuration).trim();
+    if (!text || text === '0 seconds ()') return 'N/A';
+    return text;
+}
+
+function pickVideoStream(payload) {
     const resData = payload?.data || payload?.result || {};
     const formats = Array.isArray(resData?.formats) ? resData.formats : [];
 
@@ -77,16 +87,20 @@ function pickVideoStream(payload, fallbackUrl) {
         };
     }
 
-    const directUrl = resData.download_url || resData.url || fallbackUrl;
-    return {
-        url: directUrl,
-        quality: resData.quality || 'Default',
-        size: resData.size || '',
-        title: resData.title || ''
-    };
+    const directUrl = resData.download_url || resData.url || null;
+    if (directUrl && typeof directUrl === 'string' && directUrl.startsWith('http')) {
+        return {
+            url: directUrl,
+            quality: resData.quality || 'Default',
+            size: resData.size || '',
+            title: resData.title || ''
+        };
+    }
+
+    return null;
 }
 
-function pickAudioStream(payload, fallbackUrl) {
+function pickAudioStream(payload) {
     const resData = payload?.data || payload?.result || {};
     const formats = Array.isArray(resData?.formats) ? resData.formats : [];
 
@@ -120,13 +134,70 @@ function pickAudioStream(payload, fallbackUrl) {
     }
 
     const mediaArr = Array.isArray(resData.media) ? resData.media : [];
-    const directUrl = resData.download_url || resData.music || mediaArr[0] || resData.url || fallbackUrl;
-    return {
-        url: directUrl,
-        quality: resData.quality || 'Audio',
-        size: resData.size || '',
-        title: resData.title || ''
-    };
+    const directUrl = resData.download_url || resData.music || mediaArr[0] || resData.url || null;
+    if (directUrl && typeof directUrl === 'string' && directUrl.startsWith('http')) {
+        return {
+            url: directUrl,
+            quality: resData.quality || 'Audio',
+            size: resData.size || '',
+            title: resData.title || ''
+        };
+    }
+
+    return null;
+}
+
+async function fetchPrimaryAndFallback(videoUrl, isAudio, mediaTitle) {
+    try {
+        const primaryEndpoint = isAudio
+            ? `https://apiii-xrina.my.id/download/ytmp3?url=${encodeURIComponent(videoUrl)}`
+            : `https://apiii-xrina.my.id/download/ytmp4?url=${encodeURIComponent(videoUrl)}`;
+
+        const primaryRes = await axios.get(primaryEndpoint, {
+            timeout: 60000,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept': 'application/json, text/plain, */*'
+            }
+        });
+
+        const payload = typeof primaryRes.data === 'string' ? JSON.parse(primaryRes.data) : primaryRes.data;
+        const picked = isAudio ? pickAudioStream(payload) : pickVideoStream(payload);
+        if (picked?.url) {
+            return {
+                url: picked.url,
+                title: picked.title || payload?.data?.title || mediaTitle,
+                quality: picked.quality || '',
+                size: picked.size || ''
+            };
+        }
+    } catch (primaryErr) {
+        console.log('Primary API error:', primaryErr.message);
+    }
+
+    if (!isAudio) {
+        const fallbackEndpoint = `https://vajiraofc-apis.vercel.app/api/ytmp4?url=${encodeURIComponent(videoUrl)}&quality=360&apikey=VajiraOfc`;
+        const fallbackRes = await axios.get(fallbackEndpoint, {
+            timeout: 60000,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                'Accept': 'application/json, text/plain, */*'
+            }
+        });
+        const fbData = typeof fallbackRes.data === 'string' ? JSON.parse(fallbackRes.data) : fallbackRes.data;
+        const dlInfo = fbData?.data?.download || {};
+        const fbUrl = dlInfo?.url || fbData?.data?.url || fbData?.url;
+        if (fbData?.success && fbUrl && String(fbUrl).startsWith('http')) {
+            return {
+                url: fbUrl,
+                title: fbData?.data?.title || mediaTitle,
+                quality: dlInfo?.quality || '360p',
+                size: ''
+            };
+        }
+    }
+
+    throw new Error('Download link unavailable or blocked (403)');
 }
 
 async function resolveTargetMedia(query) {
@@ -155,7 +226,7 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, mo
     const videoUrl = selectedMedia.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
     const mediaTitle = selectedMedia.title || typeName;
     const thumbnail = selectedMedia.thumbnail || selectedMedia.image || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '');
-    const duration = selectedMedia.timestamp || selectedMedia.duration || 'N/A';
+    const duration = formatDurationSafe(selectedMedia.timestamp || selectedMedia.duration);
     const views = selectedMedia.views ? selectedMedia.views.toLocaleString() : 'N/A';
     const authorName = selectedMedia.author?.name || selectedMedia.channel || 'Unknown Channel';
 
@@ -198,33 +269,9 @@ async function sendMediaWithDetails(conn, mek, from, selectedMedia, typeName, mo
     }
 
     const isAudio = mode === 'audio';
-    const endpointBase = isAudio
-        ? 'https://apiii-xrina.my.id/download/ytmp3?url='
-        : 'https://apiii-xrina.my.id/download/ytmp4?url=';
-
-    const api = `${endpointBase}${encodeURIComponent(videoUrl)}`;
-    const response = await axios.get(api, {
-        timeout: 90000,
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'Accept': 'application/json, text/plain, */*'
-        }
-    });
-
-    const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
-    const picked = isAudio
-        ? pickAudioStream(payload, null)
-        : pickVideoStream(payload, null);
-
-    const downloadUrl = picked?.url;
-    if (!downloadUrl || typeof downloadUrl !== 'string' || !downloadUrl.startsWith('http')) {
-        await conn.sendMessage(from, { react: { text: '❌', key: mek.key } });
-        return conn.sendMessage(from, {
-            text: `❌ *${toStylistUpper('Download link not found')}:* ${mediaTitle}`
-        }, { quoted: mek });
-    }
-
-    const finalTitle = picked?.title || payload?.data?.title || mediaTitle;
+    const picked = await fetchPrimaryAndFallback(videoUrl, isAudio, mediaTitle);
+    const downloadUrl = picked.url;
+    const finalTitle = picked.title || mediaTitle;
     const ext = isAudio ? 'mp3' : 'mp4';
     const safeFileName = `${String(finalTitle).replace(/[/\\?%*:|"<>]/g, '').trim() || 'media'}.${ext}`;
 
