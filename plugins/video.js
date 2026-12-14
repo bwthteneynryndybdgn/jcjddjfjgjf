@@ -1,19 +1,48 @@
 import { fileURLToPath } from 'url';
 import { cmd } from '../command.js';
 import axios from 'axios';
+import yts from 'yt-search';
 
 const __filename = fileURLToPath(import.meta.url);
 
-const AUDIO_APIS = [
+// Multiple audio downloader endpoints (agar aik 404/500 de toh agla try hoga)
+const MP3_APIS = [
+    (ytUrl) => `https://api.nexray.eu.cc/downloader/v1/ytmp3?url=${encodeURIComponent(ytUrl)}`,
+    (ytUrl) => `https://apiii-xrina.my.id/download/ytmp3?url=${encodeURIComponent(ytUrl)}`,
     (q) => `https://api.azbry.com/api/download/ytplay?q=${encodeURIComponent(q)}`,
     (q) => `https://api.nexray.web.id/downloader/ytplay?q=${encodeURIComponent(q)}`
 ];
 
-async function fetchPlayMetaAndUrl(query) {
-    for (const buildUrl of AUDIO_APIS) {
+function extractAudioUrl(payload) {
+    const d = payload?.result || payload?.data || payload;
+    if (!d) return null;
+
+    const candidates = [
+        d.download,
+        d.download_url,
+        d.downloadUrl,
+        d.url,
+        d.link,
+        d.mp3,
+        d.audio,
+        d.media?.url
+    ];
+
+    for (const item of candidates) {
+        if (typeof item === 'string' && item.startsWith('http')) {
+            return item;
+        }
+    }
+    return null;
+}
+
+async function resolveAudioFromApis(ytUrl, query) {
+    for (const buildEndpoint of MP3_APIS) {
+        const arg = buildEndpoint.length > 0 && ytUrl ? ytUrl : query;
+        const urlToHit = buildEndpoint(ytUrl || query, query);
+
         try {
-            const endpoint = buildUrl(query);
-            const { data } = await axios.get(endpoint, {
+            const { data } = await axios.get(urlToHit, {
                 timeout: 60000,
                 headers: {
                     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -21,63 +50,53 @@ async function fetchPlayMetaAndUrl(query) {
                 }
             });
 
-            const resData = data?.result || data?.data || data;
-            const downloadUrl = resData?.download || resData?.download_url || resData?.url;
-
-            if (downloadUrl && typeof downloadUrl === 'string' && downloadUrl.startsWith('http')) {
+            const audioUrl = extractAudioUrl(data);
+            if (audioUrl) {
+                const info = data?.result || data?.data || {};
                 return {
-                    downloadUrl,
-                    title: resData?.title || query,
-                    channel: resData?.channel || resData?.author || "Unknown",
-                    duration: resData?.duration || "N/A",
-                    thumbnail: resData?.thumbnail || ""
+                    audioUrl,
+                    title: info.title || null,
+                    channel: info.channel || info.author || null,
+                    duration: info.duration || info.timestamp || null,
+                    thumbnail: info.thumbnail || null
                 };
             }
         } catch (err) {
-            console.log("[PLAY API FALLBACK]", err.message);
+            console.log("[MP3 API SKIP]", urlToHit, "->", err.message);
         }
     }
     return null;
 }
 
-async function downloadAudioBuffer(downloadUrl) {
-    const headerVariants = [
-        {
+async function fetchAudioBuffer(audioUrl) {
+    const res = await axios.get(audioUrl, {
+        responseType: 'arraybuffer',
+        timeout: 120000,
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity,
+        headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Referer': 'https://www.youtube.com/',
             'Accept': '*/*'
-        },
-        {
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Infinix X6835) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-            'Accept': '*/*'
         }
-    ];
+    });
 
-    for (const headers of headerVariants) {
-        try {
-            const res = await axios.get(downloadUrl, {
-                responseType: 'arraybuffer',
-                timeout: 120000,
-                maxContentLength: Infinity,
-                maxBodyLength: Infinity,
-                headers
-            });
-            const buf = Buffer.from(res.data);
-            if (buf && buf.length >= 2048) {
-                return buf;
-            }
-        } catch (err) {
-            console.log("[AUDIO BUFFER RETRY]", err.message);
-        }
+    const contentType = String(res.headers?.['content-type'] || '').toLowerCase();
+    const buf = Buffer.from(res.data);
+
+    // Agar response HTML/JSON error page hai toh reject karein
+    if (!buf || buf.length < 4096 || contentType.includes('text/html') || contentType.includes('application/json')) {
+        throw new Error("Invalid or empty audio stream returned by server.");
     }
-    throw new Error("Audio file download nahi ho saki (404/500 ya server block).");
+
+    return buf;
 }
 
 cmd({
-    pattern: "play675",
+    pattern: "play",
     alias: ["song", "audio", "ytplay"],
     use: '.play <song name>',
-    desc: "Search and download audio/song with multi-API fallback",
+    desc: "Search song via yt-search and download MP3 with multi-API fallback",
     category: "downloader",
     react: "🎵",
     filename: __filename
@@ -91,22 +110,34 @@ async (conn, mek, m, { from, text, reply }) => {
 
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        let meta = await fetchPlayMetaAndUrl(query);
-        if (!meta?.downloadUrl) {
-            await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
-            return reply("❌ Is gaane ka download link nahi mila.");
+        // 1. yt-search se exact video & metadata nikalna
+        let ytVideo = null;
+        try {
+            const searchRes = await yts(query);
+            const videos = searchRes?.videos || [];
+            if (videos.length > 0) {
+                ytVideo = videos[0];
+            }
+        } catch (err) {
+            console.log("[YTS PLAY ERROR]", err.message);
         }
 
-        // 1. Pehle song ki details aur thumbnail photo bhejna
+        const ytUrl = ytVideo?.url || "";
+        const title = ytVideo?.title || query;
+        const channel = ytVideo?.author?.name || "YouTube";
+        const duration = ytVideo?.timestamp || "N/A";
+        const thumbnail = ytVideo?.thumbnail || ytVideo?.image || "";
+
+        // 2. Pehle detail + thumbnail photo bhejna
         let infoText = `> *KAMRAN-MD AUDIO PLAYER* 🎵\n\n`;
-        infoText += `📌 *Title:* ${meta.title}\n`;
-        infoText += `👤 *Channel:* ${meta.channel}\n`;
-        infoText += `⏱️ *Duration:* ${meta.duration}\n\n`;
+        infoText += `📌 *Title:* ${title}\n`;
+        infoText += `👤 *Channel:* ${channel}\n`;
+        infoText += `⏱️ *Duration:* ${duration}\n\n`;
         infoText += `_Audio file download ho rahi hai, barae meharbani intezar karein..._`;
 
-        if (meta.thumbnail) {
+        if (thumbnail) {
             try {
-                await conn.sendMessage(from, { image: { url: meta.thumbnail }, caption: infoText }, { quoted: mek });
+                await conn.sendMessage(from, { image: { url: thumbnail }, caption: infoText }, { quoted: mek });
             } catch {
                 await conn.sendMessage(from, { text: infoText }, { quoted: mek });
             }
@@ -114,23 +145,47 @@ async (conn, mek, m, { from, text, reply }) => {
             await conn.sendMessage(from, { text: infoText }, { quoted: mek });
         }
 
-        // 2. Audio buffer download karna; agar 404/500 aaye toh second API se fresh link le kar retry karna
-        let audioBuffer;
-        try {
-            audioBuffer = await downloadAudioBuffer(meta.downloadUrl);
-        } catch {
-            const backupQuery = query.replace(/^song\s+/i, '').trim() || query;
-            const retryMeta = await fetchPlayMetaAndUrl(backupQuery);
-            if (!retryMeta?.downloadUrl) {
-                throw new Error("Request failed (404/500) on audio download server.");
+        // 3. Multiple APIs se audio link le kar buffer download karna
+        let audioBuffer = null;
+        let finalTitle = title;
+
+        for (let attempt = 0; attempt < MP3_APIS.length; attempt++) {
+            const singleApi = [MP3_APIS[attempt]];
+            let candidateUrl = null;
+
+            for (const fn of singleApi) {
+                const target = fn(ytUrl || query, query);
+                try {
+                    const { data } = await axios.get(target, {
+                        timeout: 60000,
+                        headers: {
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                        }
+                    });
+                    candidateUrl = extractAudioUrl(data);
+                    const info = data?.result || data?.data || {};
+                    if (info?.title) finalTitle = info.title;
+                } catch {}
             }
-            audioBuffer = await downloadAudioBuffer(retryMeta.downloadUrl);
-            meta = { ...meta, ...retryMeta };
+
+            if (!candidateUrl) continue;
+
+            try {
+                audioBuffer = await fetchAudioBuffer(candidateUrl);
+                if (audioBuffer) break;
+            } catch (err) {
+                console.log("[AUDIO STREAM FAIL]", candidateUrl, "->", err.message);
+            }
         }
 
-        const safeFileName = `${String(meta.title || query).replace(/[/\\?%*:|"<>]/g, '').trim()}.mp3`;
+        if (!audioBuffer) {
+            await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+            return reply("❌ Audio download servers abhi 404/500 de rahe hain. Thori der baad try karein ya koi aur working MP3 API URL share karein.");
+        }
 
-        // 3. Pehle Audio bhejne ki koshish, fail ho toh MP3 Document bhejna
+        const safeFileName = `${String(finalTitle).replace(/[/\\?%*:|"<>]/g, '').trim()}.mp3`;
+
+        // 4. Audio bhejna (fail ho toh MP3 document fallback)
         try {
             await conn.sendMessage(from, {
                 audio: audioBuffer,
@@ -143,14 +198,14 @@ async (conn, mek, m, { from, text, reply }) => {
                 document: audioBuffer,
                 mimetype: 'audio/mpeg',
                 fileName: safeFileName,
-                caption: `🎵 *${meta.title}*`
+                caption: `🎵 *${finalTitle}*`
             }, { quoted: mek });
         }
 
         await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
 
     } catch (e) {
-        console.error("[PLAY ERROR]", e);
+        console.error("[PLAY COMMAND ERROR]", e);
         await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
         return reply(`❌ Error: ${e.message}`);
     }
