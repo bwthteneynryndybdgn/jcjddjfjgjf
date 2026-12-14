@@ -4,62 +4,34 @@ import axios from 'axios';
 
 const __filename = fileURLToPath(import.meta.url);
 
-// Store active search selections for users: { senderJid: [ { title, url, videoId }, ... ] }
-const userPlaylists = new Map();
+// Store temporary search sessions for user playlists if needed
+const searchSessions = new Map();
 
-// ==================== MAIN YTPLAY & SELECTION HANDLER ====================
-cmd({
-    on: "body"
-}, async (conn, mek, m, { from, body, sender }) => {
-    try {
-        if (!body) return;
-        const text = body.trim();
-
-        // Check if user has an active playlist session and replied with a number (1-20)
-        if (userPlaylists.has(sender) && /^\d+$/.test(text)) {
-            const index = parseInt(text) - 1;
-            const playlist = userPlaylists.get(sender);
-
-            if (index >= 0 && index < playlist.length) {
-                const selectedVideo = playlist[index];
-                userPlaylists.delete(sender); // Clear session after selection
-
-                let promptMsg = `> *KAMRAN-MD DOWNLOAD MANAGER* 📥\n\n`;
-                promptMsg += `📌 *Selected:* ${selectedVideo.title}\n`;
-                promptMsg += `🔗 *URL:* ${selectedVideo.url}\n\n`;
-                promptMsg += `Ab aapko yeh kis format mein chahiye? Niche diye gaye commands use karein:\n\n`;
-                promptMsg += `🎵 `.ytmp3 ${selectedVideo.url}` (Audio Document)\n`;
-                promptMsg += `🎬 `.ytmp4 ${selectedVideo.url}` (Video Document)`;
-
-                await conn.sendMessage(from, { text: promptMsg }, { quoted: mek });
-                return;
-            }
-        }
-    } catch (err) {
-        console.error("Selection Handler Error:", err);
-    }
-});
-
-// ==================== SEARCH & PLAYLIST COMMAND ====================
 cmd({
     pattern: "ytplay",
-    alias: ["ytp", "play77"],
-    use: '.ytplay <song name>',
-    desc: "Search YouTube, show playlist (20 results), then choose format",
+    alias: ["ytp", "play"],
+    use: '.ytplay <song name / youtube link>',
+    desc: "Search YouTube, show playlist (20 results), and download as Audio/Video Document",
     category: "downloader",
     react: "🎵",
     filename: __filename
 },
-async (conn, mek, m, { from, text, reply, sender }) => {
+async (conn, mek, m, { from, text, reply }) => {
     try {
         const query = String(text || "").trim();
         if (!query) {
-            return reply(`⚠️ *YT PLAY*\n\nUsage:\n• .ytplay <song name>\nMisal ke tor par: .ytplay Song pal`);
+            return reply(`⚠️ *YT PLAY / DOWNLOADER*\n\nUsage:\n• .ytplay <song name> (Shows playlist of 20 tracks)\n• .ytplay <youtube link> (Direct downloads audio/video document)`);
         }
 
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        // Fetch search results (20 playlist items)
+        // Check if query is a direct YouTube link
+        if (query.includes("youtu.be") || query.includes("youtube.com")) {
+            await handleDirectDownload(conn, mek, from, query, reply);
+            return;
+        }
+
+        // Step 1: Search YouTube Playlist / Results (up to 20 items)
         const searchApi = `https://api.azbry.com/api/search/yts?q=${encodeURIComponent(query)}`;
         const { data: searchRes } = await axios.get(searchApi, { timeout: 30000 });
 
@@ -69,17 +41,20 @@ async (conn, mek, m, { from, text, reply, sender }) => {
         }
 
         const results = searchRes.result.slice(0, 20); // Top 20 list
-        userPlaylists.set(sender, results); // Save session for this user
+        searchSessions.set(from, results);
 
         let listText = `> *KAMRAN-MD YOUTUBE PLAYLIST (20 RESULTS)* 🎶\n\n`;
         listText += `🔍 *Query:* ${query}\n\n`;
 
         results.forEach((item, index) => {
             listText += `*${index + 1}.* ${item.title}\n`;
-            listText += `⏱️ *Duration:* ${item.duration || 'N/A'} | 👁️ *Views:* ${item.views || 'N/A'}\n\n`;
+            listText += `⏱️ *Duration:* ${item.duration || 'N/A'} | 👁️ *Views:* ${item.views || 'N/A'}\n`;
+            listText += `🔗 ${item.url}\n\n`;
         });
 
-        listText += `_Apni pasand ka number reply karein (misal ke tor par: **1** se **20** tak), uske baad aapko Audio ya Video Document ka option mil jayega!_`;
+        listText += `_Aap kisi bhi video ko download karne ke liye uska link ya phir dobara command ke sath URL dein, maslan:_\n`;
+        listText += `• `.ytmp3 <youtube_url>` (Audio Document)\n`;
+        listText += `• `.ytmp4 <youtube_url>` (Video Document)`;
 
         await conn.sendMessage(from, { text: listText }, { quoted: mek });
         await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
@@ -91,10 +66,10 @@ async (conn, mek, m, { from, text, reply, sender }) => {
     }
 });
 
-// ==================== YTMP3 AUDIO DOCUMENT DOWNLOAD ====================
+// ==================== YTMP3 AUDIO DOCUMENT COMMAND ====================
 cmd({
-    pattern: "ytmp377",
-    alias: ["yta", "audiodoc"],
+    pattern: "ytmp3",
+    alias: ["yta", "playaudio"],
     use: '.ytmp3 <youtube link>',
     desc: "Download YouTube audio as Document file",
     category: "downloader",
@@ -117,12 +92,13 @@ async (conn, mek, m, { from, text, reply }) => {
         }
 
         const resData = data.result;
-        let caption = `> *KAMRAN-MD AUDIO DOCUMENT* 🎧\n\n`;
+        let caption = `> *KAMRAN-MD AUDIO DOWNLOADER* 🎧\n\n`;
         caption += `📌 *Title:* ${resData.title}\n`;
         caption += `👤 *Channel:* ${resData.channel || 'Unknown'}\n`;
         caption += `⏱️ *Duration:* ${resData.duration || 'N/A'}\n\n`;
         caption += `_Aapka audio document bheja ja raha hai..._`;
 
+        // Send thumbnail info first if available
         if (resData.thumbnail) {
             await conn.sendMessage(from, { image: { url: resData.thumbnail }, caption: caption }, { quoted: mek });
         }
@@ -143,10 +119,10 @@ async (conn, mek, m, { from, text, reply }) => {
     }
 });
 
-// ==================== YTMP4 VIDEO DOCUMENT DOWNLOAD ====================
+// ==================== YTMP4 VIDEO DOCUMENT COMMAND ====================
 cmd({
     pattern: "ytmp4",
-    alias: ["ytv", "videodoc"],
+    alias: ["ytv", "playvideo"],
     use: '.ytmp4 <youtube link>',
     desc: "Download YouTube video as Document file",
     category: "downloader",
@@ -169,13 +145,14 @@ async (conn, mek, m, { from, text, reply }) => {
         }
 
         const resData = data.result;
-        let caption = `> *KAMRAN-MD VIDEO DOCUMENT* 📥\n\n`;
+        let caption = `> *KAMRAN-MD VIDEO DOWNLOADER* 📥\n\n`;
         caption += `📌 *Title:* ${resData.title}\n`;
         caption += `👤 *Author:* ${resData.author || 'Unknown'}\n`;
         caption += `📺 *Quality:* ${resData.quality || '720p'}\n`;
         caption += `⏱️ *Duration:* ${resData.duration || 'N/A'}\n\n`;
         caption += `_Aapka video document bheja ja raha hai..._`;
 
+        // Send thumbnail info first if available
         if (resData.thumbnail) {
             await conn.sendMessage(from, { image: { url: resData.thumbnail }, caption: caption }, { quoted: mek });
         }
@@ -195,3 +172,27 @@ async (conn, mek, m, { from, text, reply }) => {
         return reply(`❌ Error: ${e.message}`);
     }
 });
+
+// Helper function for direct download handler inside ytplay
+async function handleDirectDownload(conn, mek, from, url, reply) {
+    try {
+        const api = `https://api.azbry.com/api/download/ytmp4?url=${encodeURIComponent(url)}`;
+        const { data } = await axios.get(api, { timeout: 40000 });
+
+        if (!data || !data.success || !data.result) {
+            return reply(`❌ Video fetch karne mein nakami hui.`);
+        }
+
+        const resData = data.result;
+        await conn.sendMessage(from, {
+            document: { url: resData.download },
+            mimetype: 'video/mp4',
+            fileName: `${resData.title.replace(/[/\\?%*:|"<>]/g, '')}.mp4`,
+            caption: `🎬 ${resData.title}`
+        }, { quoted: mek });
+
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        reply(`❌ Direct download error: ${err.message}`);
+    }
+}
