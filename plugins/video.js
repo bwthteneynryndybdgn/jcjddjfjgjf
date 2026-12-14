@@ -5,7 +5,7 @@ import axios from 'axios';
 const __filename = fileURLToPath(import.meta.url);
 
 cmd({
-    pattern: "play",
+    pattern: "play675",
     alias: ["song", "audio", "ytplay"],
     use: '.play <song name>',
     desc: "Search and download audio/song using Azbry YTPlay API",
