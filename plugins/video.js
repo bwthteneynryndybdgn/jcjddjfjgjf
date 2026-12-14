@@ -93,7 +93,7 @@ async function fetchAudioBuffer(audioUrl) {
 }
 
 cmd({
-    pattern: "play",
+    pattern: "play675",
     alias: ["song", "audio", "ytplay"],
     use: '.play <song name>',
     desc: "Search song via yt-search and download MP3 with multi-API fallback",
