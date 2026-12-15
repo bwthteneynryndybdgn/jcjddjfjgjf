@@ -66,7 +66,7 @@ async function fetchYtPlayData(query) {
 
 cmd({
     pattern: "ythplay",
-    alias: ["ytplay", "play"],
+    alias: ["ytplay", "play675"],
     use: '.ythplay <song name>',
     desc: "Search and download YouTube song as Audio",
     category: "downloader",
