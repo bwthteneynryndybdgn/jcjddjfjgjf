@@ -33,6 +33,44 @@ function getUserJid(conn) {
     return raw.includes(':') ? `${raw.split(':')[0]}@s.whatsapp.net` : raw;
 }
 
+function unwrapImageMessage(quoted) {
+    if (!quoted) return null;
+    const msg = quoted.message || quoted.msg || {};
+    const inner =
+        msg?.viewOnceMessage?.message ||
+        msg?.viewOnceMessageV2?.message ||
+        msg?.viewOnceMessageV2Extension?.message ||
+        msg;
+
+    if (inner?.imageMessage) return inner.imageMessage;
+    if (quoted?.mtype === 'imageMessage' && quoted?.msg) return quoted.msg;
+    return null;
+}
+
+async function downloadQuotedImage(quoted, downloadContentFromMessage) {
+    const imgMsg = unwrapImageMessage(quoted);
+    if (!imgMsg) return null;
+
+    if (typeof quoted?.download === 'function') {
+        try {
+            const buf = await quoted.download();
+            if (Buffer.isBuffer(buf) && buf.length > 0) return buf;
+        } catch (_) {}
+    }
+
+    if (typeof downloadContentFromMessage === 'function' && imgMsg?.mediaKey) {
+        const stream = await downloadContentFromMessage(imgMsg, 'image');
+        const chunks = [];
+        for await (const chunk of stream) {
+            chunks.push(chunk);
+        }
+        const buf = Buffer.concat(chunks);
+        if (buf.length > 0) return buf;
+    }
+
+    return null;
+}
+
 cmd({
     pattern: "albumviewonce",
     alias: ["albumvo", "voalbum"],
@@ -43,7 +81,13 @@ async (conn, mek, m, { from, text, reply }) => {
     try {
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        const { generateWAMessageFromContent, generateWAMessage, proto } = await getBaileys();
+        const {
+            generateWAMessageFromContent,
+            generateWAMessage,
+            downloadContentFromMessage,
+            proto
+        } = await getBaileys();
+
         const chatJid = from || m?.chat || mek?.key?.remoteJid;
         const userJid = getUserJid(conn);
         if (!userJid) throw new Error('Bot JID not found');
@@ -54,9 +98,10 @@ async (conn, mek, m, { from, text, reply }) => {
             .filter(v => /^https?:\/\//i.test(v));
 
         let buffers = [];
-        if (!urls.length && m?.quoted && (m.quoted.mtype === 'imageMessage' || m.quoted.message?.imageMessage)) {
-            const qBuf = await m.quoted.download?.();
-            if (qBuf && Buffer.isBuffer(qBuf) && qBuf.length) buffers = [qBuf];
+
+        if (!urls.length && m?.quoted) {
+            const qBuf = await downloadQuotedImage(m.quoted, downloadContentFromMessage);
+            if (qBuf) buffers = [qBuf];
         }
 
         if (!buffers.length) {
