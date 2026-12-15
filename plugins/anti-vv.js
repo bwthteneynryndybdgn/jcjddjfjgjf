@@ -1,162 +1,212 @@
+// plugins/viewonce.js - ESM Version
 import { fileURLToPath } from 'url';
-import { randomBytes } from 'node:crypto';
-import axios from 'axios';
 import { cmd } from '../command.js';
+import config from '../config.js';
+import { generateWAMessageFromContent, downloadContentFromMessage } from 'baileys';
+import { loadViewOnce } from '../lib/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
-const DEFAULT_IMAGES = [
-    'https://picsum.photos/seed/arcio1/720/1280',
-    'https://picsum.photos/seed/arcio2/720/1280'
-];
+const positiveKeywords = ["❤️", "nice", "oh", "good", "cute", "🌝", "🥵", "💋", "👍", "🌚", "😘", "❤", "😍", "🔥", "👀", "ok", "🙂", "nice", "wow", "😩", "super"];
 
-async function getBaileys() {
-    try {
-        return await import('@whiskeysockets/baileys');
-    } catch (_) {
-        return await import('baileys');
+const mediaTypeMap = {
+    imageMessage: 'image',
+    videoMessage: 'video',
+    audioMessage: 'audio'
+};
+
+const contentKeyMap = {
+    imageMessage: 'image',
+    videoMessage: 'video',
+    audioMessage: 'audio'
+};
+
+// ==================== HELPERS ====================
+function unwrapViewOnce(message) {
+    let cur = message, viewOnce = false;
+    for (let i = 0; i < 8 && cur; i++) {
+        const vo = cur.viewOnceMessage || cur.viewOnceMessageV2 || cur.viewOnceMessageV2Extension;
+        if (vo?.message) { viewOnce = true; cur = vo.message; continue; }
+        const wrap = cur.ephemeralMessage || cur.documentWithCaptionMessage;
+        if (wrap?.message) { cur = wrap.message; continue; }
+        break;
     }
+    const type = cur?.imageMessage ? 'imageMessage'
+               : cur?.videoMessage ? 'videoMessage'
+               : cur?.audioMessage ? 'audioMessage'
+               : null;
+    const media = type ? cur[type] : null;
+    if (media && media.viewOnce === true) viewOnce = true;
+    return { cur, type, media, viewOnce };
 }
 
-async function fetchBuffer(url) {
-    const res = await axios.get(url, {
-        responseType: 'arraybuffer',
-        timeout: 30000,
-        headers: { 'User-Agent': 'Mozilla/5.0' }
-    });
-    return Buffer.from(res.data);
+async function resolveMedia(client, m) {
+    let { type, media } = unwrapViewOnce(m.quoted?.message || m.quoted || {});
+    const isStub = !media || (!media.mediaKey && !media.directPath && !media.url);
+    if (!isStub) return { type, media };
+
+    const stanzaId = m.quoted?.id
+        || m.message?.extendedTextMessage?.contextInfo?.stanzaId
+        || m.quoted?.key?.id;
+    if (!stanzaId) return { type: null, media: null };
+
+    const stored = await loadViewOnce(stanzaId).catch(() => null);
+    const payload = stored?.message?.message || stored?.message;
+    if (!payload) return { type: null, media: null };
+
+    const u = unwrapViewOnce(payload);
+    return { type: u.type, media: u.media };
 }
 
-function getUserJid(conn) {
-    const raw = conn?.user?.id || '';
-    if (!raw) return '';
+async function downloadToBuffer(type, media) {
+    const dlKind = mediaTypeMap[type];
+    if (!dlKind || !media) return null;
+
+    const stream = await downloadContentFromMessage(media, dlKind);
+    const chunks = [];
+    for await (const chunk of stream) {
+        chunks.push(chunk);
+    }
+    const buf = Buffer.concat(chunks);
+    return buf.length > 0 ? buf : null;
+}
+
+function getBotJid(client) {
+    const raw = client?.user?.id || '';
+    if (!raw) return null;
     return raw.includes(':') ? `${raw.split(':')[0]}@s.whatsapp.net` : raw;
 }
 
-function unwrapImageMessage(quoted) {
-    if (!quoted) return null;
-    const msg = quoted.message || quoted.msg || {};
-    const inner =
-        msg?.viewOnceMessage?.message ||
-        msg?.viewOnceMessageV2?.message ||
-        msg?.viewOnceMessageV2Extension?.message ||
-        msg;
+async function relayReveal(client, message, dest, type, media, senderJid, isKeyword = false) {
+    const botJid = getBotJid(client);
+    if (!botJid) throw new Error('Bot JID not ready');
 
-    if (inner?.imageMessage) return inner.imageMessage;
-    if (quoted?.mtype === 'imageMessage' && quoted?.msg) return quoted.msg;
-    return null;
-}
+    const BOT_NAME = config?.BOT_NAME || "KAMRAN-MD";
+    const footer = `> *Powered by ${BOT_NAME}*`;
+    const shortKey = contentKeyMap[type];
 
-async function downloadQuotedImage(quoted, downloadContentFromMessage) {
-    const imgMsg = unwrapImageMessage(quoted);
-    if (!imgMsg) return null;
-
-    if (typeof quoted?.download === 'function') {
-        try {
-            const buf = await quoted.download();
-            if (Buffer.isBuffer(buf) && buf.length > 0) return buf;
-        } catch (_) {}
-    }
-
-    if (typeof downloadContentFromMessage === 'function' && imgMsg?.mediaKey) {
-        const stream = await downloadContentFromMessage(imgMsg, 'image');
-        const chunks = [];
-        for await (const chunk of stream) {
-            chunks.push(chunk);
-        }
-        const buf = Buffer.concat(chunks);
-        if (buf.length > 0) return buf;
-    }
-
-    return null;
-}
-
-cmd({
-    pattern: "albumviewonce",
-    alias: ["albumvo", "voalbum"],
-    category: "media",
-    filename: __filename
-},
-async (conn, mek, m, { from, text, reply }) => {
+    let buffer = null;
     try {
-        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+        buffer = await downloadToBuffer(type, media);
+    } catch (_) {
+        buffer = null;
+    }
 
-        const {
-            generateWAMessageFromContent,
-            generateWAMessage,
-            downloadContentFromMessage,
-            proto
-        } = await getBaileys();
-
-        const chatJid = from || m?.chat || mek?.key?.remoteJid;
-        const userJid = getUserJid(conn);
-        if (!userJid) throw new Error('Bot JID not found');
-
-        const urls = String(text || '')
-            .split(/[\s|,]+/)
-            .map(v => v.trim())
-            .filter(v => /^https?:\/\//i.test(v));
-
-        let buffers = [];
-
-        if (!urls.length && m?.quoted) {
-            const qBuf = await downloadQuotedImage(m.quoted, downloadContentFromMessage);
-            if (qBuf) buffers = [qBuf];
+    let waMsg;
+    if (buffer) {
+        const payload = { [shortKey]: buffer };
+        if (type === 'audioMessage') {
+            payload.mimetype = media?.mimetype || 'audio/mp4';
+            payload.ptt = Boolean(media?.ptt);
+        } else if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
+            payload.caption = footer;
         }
-
-        if (!buffers.length) {
-            const targetUrls = urls.length ? urls : DEFAULT_IMAGES;
-            buffers = await Promise.all(targetUrls.map(fetchBuffer));
+        waMsg = await generateWAMessageFromContent(
+            dest,
+            { [`${shortKey}Message`]: payload },
+            { userJid: botJid, quoted: message, upload: client.waUploadToServer }
+        );
+    } else {
+        const replayNode = { ...media };
+        delete replayNode.viewOnce;
+        if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
+            replayNode.caption = footer;
         }
+        waMsg = await generateWAMessageFromContent(
+            dest,
+            { [type]: replayNode },
+            { userJid: botJid, quoted: message }
+        );
+    }
 
-        const album = generateWAMessageFromContent(
-            chatJid,
-            {
-                albumMessage: {
-                    expectedImageCount: buffers.length,
-                    expectedVideoCount: 0
-                },
-                messageContextInfo: {
-                    messageSecret: randomBytes(32)
-                }
+    await client.relayMessage(dest, waMsg.message, { messageId: waMsg.key.id });
+
+    if (isKeyword) {
+        const fakeMek = {
+            key: {
+                remoteJid: dest,
+                fromMe: true,
+                id: waMsg.key.id,
             },
-            { userJid }
+            message: waMsg.message,
+        };
+
+        const textMsg = await generateWAMessageFromContent(
+            dest,
+            { extendedTextMessage: { text: footer } },
+            { userJid: botJid, quoted: fakeMek }
         );
 
-        await conn.relayMessage(chatJid, album.message, { messageId: album.key.id });
+        await client.relayMessage(dest, textMsg.message, { messageId: textMsg.key.id });
+    }
+}
 
-        const { MEDIA_ALBUM } = proto.MessageAssociation.AssociationType;
+// ==================== KEYWORD BODY LISTENER ====================
+cmd({ 'on': "body" }, async (client, message, m, { from, body, isCreator }) => {
+    try {
+        if (!isCreator) return;
+        const text = (body || '').trim().toLowerCase();
+        if (!positiveKeywords.includes(text)) return;
+        if (!m.quoted?.viewOnce) return;
 
-        for (const [index, media] of buffers.entries()) {
-            const msg = await generateWAMessage(
-                chatJid,
-                { image: media },
-                { userJid, upload: conn.waUploadToServer }
-            );
+        const dest = getBotJid(client);
+        if (!dest) return;
 
-            if (msg?.message?.imageMessage) {
-                msg.message.imageMessage.viewOnce = true;
-            }
+        const { type, media } = await resolveMedia(client, m);
+        if (!type || !media) return;
 
-            msg.message.messageContextInfo = {
-                ...(msg.message.messageContextInfo || {}),
-                messageAssociation: {
-                    associationType: MEDIA_ALBUM,
-                    parentMessageKey: {
-                        remoteJid: chatJid,
-                        fromMe: true,
-                        id: album.key.id
-                    },
-                    messageIndex: index
-                }
-            };
+        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
+        await relayReveal(client, message, dest, type, media, senderJid, true);
+    } catch (error) {
+        console.error('[VIEWONCE BODY] Error:', error?.message || error);
+    }
+});
 
-            await conn.relayMessage(chatJid, msg.message, { messageId: msg.key.id });
-        }
+// ==================== .vv (Same Chat) ====================
+cmd({
+    pattern: "vv",
+    alias: ["viewonce", 'retrive'],
+    react: '🐳',
+    desc: "Owner Only - retrieve quoted message back to user",
+    category: "owner",
+    filename: __filename
+}, async (client, message, m, { from, isCreator, reply }) => {
+    try {
+        if (!isCreator) return;
+        if (!m.quoted) return reply("*🍁 Please reply to a view once message!*");
 
-        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
-    } catch (err) {
-        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
-        return reply(`❌ ${err?.message || err}`);
+        const { type, media } = await resolveMedia(client, m);
+        if (!type || !media) return reply("*❌ Only image, video, and audio view once messages are supported!*");
+
+        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
+        await relayReveal(client, message, from, type, media, senderJid, false);
+    } catch (error) {
+        console.error('[VV] Error:', error?.message || error);
+        return reply(`❌ ${error?.message || error}`);
+    }
+});
+
+// ==================== .vv2 (Bot Inbox) ====================
+cmd({
+    pattern: "vv2",
+    desc: "Owner Only - retrieve quoted message to bot's inbox",
+    category: "owner",
+    filename: __filename
+}, async (client, message, m, { from, isCreator, reply }) => {
+    try {
+        if (!isCreator) return;
+        if (!m.quoted) return reply("*🍁 Please reply to a view once message!*");
+
+        const dest = getBotJid(client);
+        if (!dest) return reply("*❌ Bot JID not found!*");
+
+        const { type, media } = await resolveMedia(client, m);
+        if (!type || !media) return reply("*❌ Only image, video, and audio view once messages are supported!*");
+
+        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
+        await relayReveal(client, message, dest, type, media, senderJid, false);
+    } catch (error) {
+        console.error('[VV2] Error:', error?.message || error);
+        return reply(`❌ ${error?.message || error}`);
     }
 });
