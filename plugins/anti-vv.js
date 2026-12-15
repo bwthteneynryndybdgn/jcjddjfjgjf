@@ -1,149 +1,153 @@
-// plugins/viewonce.js - ESM Version
+//---------------------------------------------------------------------------
+//           KAMRAN-MD - VIEW-ONCE ALBUM SENDER PLUGIN
+//---------------------------------------------------------------------------
+
 import { fileURLToPath } from 'url';
+import { randomBytes } from 'node:crypto';
+import { generateWAMessageFromContent, generateWAMessage, proto } from 'baileys';
+import axios from 'axios';
 import { cmd } from '../command.js';
-import config from '../config.js';
-import { generateWAMessageFromContent } from 'baileys';
-import { loadViewOnce } from '../lib/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
-const positiveKeywords = ["❤️", "nice", "oh", "good", "cute", "🌝", "🥵", "💋", "👍", "🌚", "😘", "❤", "😍", "🔥", "👀", "ok", "🙂", "nice", "wow", "😩", "super"];
+const DEFAULT_IMAGE_URLS = [
+    'https://picsum.photos/seed/arcio1/720/1280',
+    'https://picsum.photos/seed/arcio2/720/1280'
+];
 
-// ==================== HELPERS ====================
-function unwrapViewOnce(message) {
-    let cur = message, viewOnce = false;
-    for (let i = 0; i < 8 && cur; i++) {
-        const vo = cur.viewOnceMessage || cur.viewOnceMessageV2 || cur.viewOnceMessageV2Extension;
-        if (vo?.message) { viewOnce = true; cur = vo.message; continue; }
-        const wrap = cur.ephemeralMessage || cur.documentWithCaptionMessage;
-        if (wrap?.message) { cur = wrap.message; continue; }
-        break;
+// Helper function for Stylist Badi ABC Text
+const toStylistUpper = (text) => {
+    if (!text || typeof text !== 'string') return '';
+    const uppercaseMap = {
+        'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ғ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ',
+        'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ',
+        's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ',
+        'A': 'ᴀ', 'B': 'ʙ', 'C': 'ᴄ', 'D': 'ᴅ', 'E': 'ᴇ', 'F': 'ғ', 'G': 'ɢ', 'H': 'ʜ', 'I': 'ɪ',
+        'J': 'ᴊ', 'K': 'ᴋ', 'L': 'ʟ', 'M': 'ᴍ', 'N': 'ɴ', 'O': 'ᴏ', 'P': 'ᴘ', 'Q': 'ǫ', 'R': 'ʀ',
+        'S': 's', 'T': 'ᴛ', 'U': 'ᴜ', 'V': 'ᴠ', 'W': 'ᴡ', 'X': 'x', 'Y': 'ʏ', 'Z': 'ᴢ'
+    };
+    return text.split('').map(char => uppercaseMap[char] || char).join('');
+};
+
+async function downloadImageBuffer(url) {
+    const res = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 30000,
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        }
+    });
+    const buf = Buffer.from(res.data);
+    if (!buf.length) {
+        throw new Error(`Empty image buffer from ${url}`);
     }
-    const type = cur?.imageMessage ? 'imageMessage'
-               : cur?.videoMessage ? 'videoMessage'
-               : cur?.audioMessage ? 'audioMessage'
-               : null;
-    const media = type ? cur[type] : null;
-    if (media && media.viewOnce === true) viewOnce = true;
-    return { cur, type, media, viewOnce };
+    return buf;
 }
 
-async function resolveMedia(client, m) {
-    let { type, media } = unwrapViewOnce(m.quoted?.message || m.quoted || {});
-    const isStub = !media || (!media.mediaKey && !media.directPath && !media.url);
-    if (!isStub) return { type, media };
-
-    const stanzaId = m.quoted?.id
-        || m.message?.extendedTextMessage?.contextInfo?.stanzaId
-        || m.quoted?.key?.id;
-    if (!stanzaId) return { type: null, media: null };
-
-    const stored = await loadViewOnce(stanzaId).catch(() => null);
-    const payload = stored?.message?.message || stored?.message;
-    if (!payload) return { type: null, media: null };
-
-    const u = unwrapViewOnce(payload);
-    return { type: u.type, media: u.media };
+function parseUrlsFromText(input = '') {
+    return String(input || '')
+        .split(/[\s|,]+/)
+        .map(s => s.trim())
+        .filter(u => /^https?:\/\//i.test(u));
 }
 
-async function relayReveal(client, message, dest, type, media, senderJid, isKeyword = false) {
-    const replayNode = { ...media };
-    delete replayNode.viewOnce;
-
-    const BOT_NAME = config.BOT_NAME || "SIGMA-MD";
-    const footer = `> *Powered by ${BOT_NAME}*`;
-
-    if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
-        replayNode.caption = footer;
-    }
-
-    const content = { [type]: replayNode };
-    const waMsg = await generateWAMessageFromContent(
-        dest,
-        content,
-        { userJid: client.user.id, quoted: message }
-    );
-    
-    await client.relayMessage(dest, waMsg.message, { messageId: waMsg.key.id });
-
-    if (isKeyword) {
-        const fakeMek = {
-            key: {
-                remoteJid: dest,
-                fromMe: true,
-                id: waMsg.key.id,
-            },
-            message: waMsg.message,
-        };
-
-        const textMsg = await generateWAMessageFromContent(
-            dest,
-            { extendedTextMessage: { text: footer } },
-            { userJid: client.user.id, quoted: fakeMek }
-        );
-
-        await client.relayMessage(dest, textMsg.message, { messageId: textMsg.key.id });
-    }
-}
-
-// ==================== KEYWORD BODY LISTENER ====================
-cmd({ 'on': "body" }, async (client, message, m, { from, body, isCreator }) => {
-    try {
-        if (!isCreator) return;
-        const text = (body || '').trim().toLowerCase();
-        if (!positiveKeywords.includes(text)) return;
-        if (!m.quoted?.viewOnce) return;
-
-        const dest = client.user?.id ? client.user.id.split(':')[0] + '@s.whatsapp.net' : null;
-        if (!dest) return;
-
-        const { type, media } = await resolveMedia(client, m);
-        if (!type || !media) return;
-
-        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
-        await relayReveal(client, message, dest, type, media, senderJid, true);
-    } catch (error) {}
-});
-
-// ==================== .vv (Same Chat) ====================
 cmd({
     pattern: "vv",
-    alias: ["viewonce", 'retrive'],
-    react: '🐳',
-    desc: "Owner Only - retrieve quoted message back to user",
-    category: "owner",
+    alias: ["voalbum", "albumviewonce"],
+    use: '.albumvo <url1> | <url2> (or reply image / empty for default)',
+    desc: "Send albumMessage with viewOnce images using Baileys",
+    category: "media",
+    react: "🖼️",
     filename: __filename
-}, async (client, message, m, { from, isCreator, reply }) => {
+},
+async (conn, mek, m, { from, text, reply }) => {
     try {
-        if (!isCreator) return;
-        if (!m.quoted) return reply("*🍁 Please reply to a view once message!*");
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        const { type, media } = await resolveMedia(client, m);
-        if (!type || !media) return reply("*❌ Only image, video, and audio view once messages are supported!*");
+        const chatJid = from || m?.chat || mek?.key?.remoteJid;
+        const userJid = conn?.user?.id;
+        if (!userJid) {
+            throw new Error('Bot user JID not available on socket.');
+        }
 
-        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
-        await relayReveal(client, message, from, type, media, senderJid, false);
-    } catch (error) {}
-});
+        const customUrls = parseUrlsFromText(text);
+        let mediaBuffers = [];
 
-// ==================== .vv2 (Bot Inbox) ====================
-cmd({
-    pattern: "vv2",
-    desc: "Owner Only - retrieve quoted message to bot's inbox",
-    category: "owner",
-    filename: __filename
-}, async (client, message, m, { from, isCreator, reply }) => {
-    try {
-        if (!isCreator) return;
-        if (!m.quoted) return reply("*🍁 Please reply to a view once message!*");
+        // Check if user replied to an image message and passed no URLs
+        const quoted = m?.quoted;
+        const quotedMtype = quoted?.mtype || '';
+        if (!customUrls.length && quoted && (quotedMtype === 'imageMessage' || quoted?.message?.imageMessage)) {
+            const qBuf = await quoted.download?.();
+            if (qBuf && Buffer.isBuffer(qBuf) && qBuf.length > 0) {
+                mediaBuffers = [qBuf];
+            }
+        }
 
-        const dest = client.user?.id ? client.user.id.split(':')[0] + '@s.whatsapp.net' : null;
-        if (!dest) return;
+        if (!mediaBuffers.length) {
+            const targetUrls = customUrls.length > 0 ? customUrls : DEFAULT_IMAGE_URLS;
+            mediaBuffers = await Promise.all(targetUrls.map(downloadImageBuffer));
+        }
 
-        const { type, media } = await resolveMedia(client, m);
-        if (!type || !media) return reply("*❌ Only image, video, and audio view once messages are supported!*");
+        if (!mediaBuffers.length) {
+            throw new Error('No images available to send in album.');
+        }
 
-        const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
-        await relayReveal(client, message, dest, type, media, senderJid, false);
-    } catch (error) {}
+        const album = generateWAMessageFromContent(
+            chatJid,
+            {
+                albumMessage: {
+                    expectedImageCount: mediaBuffers.length,
+                    expectedVideoCount: 0
+                },
+                messageContextInfo: {
+                    messageSecret: randomBytes(32)
+                }
+            },
+            { userJid }
+        );
+
+        await conn.relayMessage(chatJid, album.message, { messageId: album.key.id });
+
+        const { MEDIA_ALBUM } = proto.MessageAssociation.AssociationType;
+        const items = [];
+
+        for (const [index, media] of mediaBuffers.entries()) {
+            const msg = await generateWAMessage(
+                chatJid,
+                { image: media },
+                { userJid, upload: conn.waUploadToServer }
+            );
+
+            if (msg?.message?.imageMessage) {
+                msg.message.imageMessage.viewOnce = true;
+            }
+
+            msg.message.messageContextInfo = {
+                ...(msg.message.messageContextInfo || {}),
+                messageAssociation: {
+                    associationType: MEDIA_ALBUM,
+                    parentMessageKey: {
+                        remoteJid: chatJid,
+                        fromMe: true,
+                        id: album.key.id
+                    },
+                    messageIndex: index
+                }
+            };
+
+            await conn.relayMessage(chatJid, msg.message, { messageId: msg.key.id });
+            items.push(msg.key.id);
+        }
+
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+        return reply(
+            `✅ *${toStylistUpper('View-Once Album Sent')}*\n` +
+            `• *${toStylistUpper('Album ID')}:* ${album.key.id}\n` +
+            `• *${toStylistUpper('Total Images')}:* ${items.length}`
+        );
+    } catch (err) {
+        console.error('[ALBUMVO] Error:', err);
+        try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (_) {}
+        return reply(`❌ *${toStylistUpper('Album Failed')}*\n\n${err?.message || err}`);
+    }
 });
