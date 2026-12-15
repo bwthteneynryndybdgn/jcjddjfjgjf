@@ -52,7 +52,7 @@ function parseUrlsFromText(input = '') {
 }
 
 cmd({
-    pattern: "vv",
+    pattern: "albumvo",
     alias: ["voalbum", "albumviewonce"],
     use: '.albumvo <url1> | <url2> (or reply image / empty for default)',
     desc: "Send albumMessage with viewOnce images using Baileys",
