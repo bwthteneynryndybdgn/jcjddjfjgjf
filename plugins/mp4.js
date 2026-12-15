@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------
-//           KAMRAN-MD - IZUKA YTMP3 AUDIO DOWNLOADER PLUGIN
+//           KAMRAN-MD - YOTOMP3 AUDIO DOWNLOADER PLUGIN
 //---------------------------------------------------------------------------
 
 import { fileURLToPath } from 'url';
@@ -9,6 +9,7 @@ import yts from 'yt-search';
 
 const __filename = fileURLToPath(import.meta.url);
 const activeRequests = new Set();
+const UA_MEDIA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
 // Helper function for Stylist Badi ABC Text
 const toStylistUpper = (text) => {
@@ -36,13 +37,18 @@ function extractYouTubeId(input = '') {
     return null;
 }
 
-async function resolveAudioTarget(input) {
-    const query = String(input || '').trim();
-    if (isYouTubeUrl(query)) {
-        const videoId = extractYouTubeId(query);
+function canonicalYouTubeUrl(input = '') {
+    const id = extractYouTubeId(input);
+    return id ? `https://www.youtube.com/watch?v=${id}` : String(input || '').trim();
+}
+
+async function resolveTarget(query) {
+    const clean = String(query || '').trim();
+    if (isYouTubeUrl(clean)) {
+        const videoId = extractYouTubeId(clean);
         const meta = videoId ? await yts({ videoId }).catch(() => null) : null;
         return {
-            watchUrl: query,
+            watchUrl: canonicalYouTubeUrl(clean),
             videoId: videoId || '',
             title: meta?.title || '',
             channel: meta?.author?.name || 'N/A',
@@ -51,55 +57,78 @@ async function resolveAudioTarget(input) {
         };
     }
 
-    const searchRes = await yts(query).catch(() => null);
+    const searchRes = await yts(clean).catch(() => null);
     const first = searchRes?.videos?.[0] || null;
     if (!first) {
-        throw new Error('No YouTube result found for this query.');
+        throw new Error('Hasil YouTube tidak ditemukan.');
     }
 
     return {
-        watchUrl: first.url,
+        watchUrl: canonicalYouTubeUrl(first.url),
         videoId: first.videoId || extractYouTubeId(first.url) || '',
-        title: first.title || query,
+        title: first.title || clean,
         channel: first.author?.name || 'N/A',
         duration: first.timestamp || 'N/A',
         thumbnail: first.thumbnail || first.image || ''
     };
 }
 
-async function fetchIzukaYtmp3(targetUrl) {
-    const apiUrl = `https://my.izuka-api.xyz/api/downloader/ytmp3?url=${encodeURIComponent(targetUrl)}`;
-    const response = await axios.get(apiUrl, {
-        timeout: 60000,
-        headers: {
-            'Accept': 'application/json',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+async function downloadViaYotomp3(canonicalUrl) {
+    const res = await axios.post(
+        'https://yotomp3.com/convert',
+        { youtube_input: canonicalUrl },
+        {
+            timeout: 90000,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json, text/plain, */*',
+                'User-Agent': UA_MEDIA
+            }
         }
-    });
+    );
 
-    const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
-    if (!payload || payload.status === false || !payload.result) {
-        throw new Error(payload?.message || 'Failed to fetch audio from Izuka API.');
-    }
-
-    const res = payload.result;
-    const downloadUrl = res.download_url || res.url || null;
-    if (!downloadUrl || typeof downloadUrl !== 'string' || !downloadUrl.startsWith('http')) {
-        throw new Error('Download URL not found in Izuka API response.');
+    const body = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+    const filename = typeof body?.filename === 'string' ? body.filename.trim() : '';
+    if (!filename) {
+        throw new Error('Filename dari yotomp3 kosong.');
     }
 
     return {
-        title: res.title || 'YouTube Audio',
-        format: String(res.format || 'webm').toLowerCase(),
-        downloadUrl
+        title: '',
+        format: 'mp3',
+        url: `https://yotomp3.com/download-file/${encodeURIComponent(filename)}`
+    };
+}
+
+async function downloadViaIzukaFallback(targetUrl) {
+    const apiUrl = `https://my.izuka-api.xyz/api/downloader/ytmp3?url=${encodeURIComponent(targetUrl)}`;
+    const res = await axios.get(apiUrl, {
+        timeout: 60000,
+        headers: {
+            'Accept': 'application/json',
+            'User-Agent': UA_MEDIA
+        }
+    });
+
+    const payload = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+    const info = payload?.result || null;
+    const dlUrl = info?.download_url || info?.url || null;
+    if (!payload || payload.status === false || !dlUrl) {
+        throw new Error(payload?.message || 'Fallback Izuka gagal.');
+    }
+
+    return {
+        title: info?.title || '',
+        format: String(info?.format || 'mp3').toLowerCase(),
+        url: dlUrl
     };
 }
 
 cmd({
     pattern: "ytmp3",
     alias: ["mp3", "ytaudio"],
-    use: '.ytmp3 <song name or youtube url>',
-    desc: "Download YouTube audio using Izuka API",
+    use: '.ytmp3 <judul lagu atau url youtube>',
+    desc: "Unduh audio YouTube via yotomp3 dengan fallback API",
     category: "downloader",
     react: "🎧",
     filename: __filename
@@ -111,7 +140,7 @@ async (conn, mek, m, { from, text, reply }) => {
     }
 
     const senderId = mek.sender || mek.key?.participant || from;
-    const lockKey = `izuka-ytmp3-${senderId}`;
+    const lockKey = `ytmp3-${senderId}`;
     if (activeRequests.has(lockKey)) {
         return reply(`⏳ *${toStylistUpper('Previous request is still processing, please wait...')}_*`);
     }
@@ -121,11 +150,17 @@ async (conn, mek, m, { from, text, reply }) => {
     try {
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        const target = await resolveAudioTarget(query);
-        const audioData = await fetchIzukaYtmp3(target.watchUrl);
+        const target = await resolveTarget(query);
+        let audioData;
+        try {
+            audioData = await downloadViaYotomp3(target.watchUrl);
+        } catch (primaryErr) {
+            console.log('[YOTOMP3] Primary failed, trying fallback:', primaryErr.message);
+            audioData = await downloadViaIzukaFallback(target.watchUrl);
+        }
 
         const finalTitle = audioData.title || target.title || query;
-        const isWebm = audioData.format === 'webm' || audioData.downloadUrl.includes('mime=audio%2Fwebm');
+        const isWebm = audioData.format === 'webm' || audioData.url.includes('mime=audio%2Fwebm');
         const ext = isWebm ? 'webm' : 'mp3';
         const mimetype = isWebm ? 'audio/webm; codecs=opus' : 'audio/mpeg';
         const safeFileName = `${String(finalTitle).replace(/[/\\?%*:|"<>]/g, '').trim() || 'audio'}.${ext}`;
@@ -145,7 +180,7 @@ async (conn, mek, m, { from, text, reply }) => {
                 const thumbRes = await axios.get(target.thumbnail, {
                     responseType: 'arraybuffer',
                     timeout: 20000,
-                    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+                    headers: { 'User-Agent': UA_MEDIA }
                 });
                 const thumbBuf = Buffer.from(thumbRes.data);
                 if (thumbBuf.length > 0) {
@@ -169,12 +204,11 @@ async (conn, mek, m, { from, text, reply }) => {
         }
 
         try {
-            const audioRes = await axios.get(audioData.downloadUrl, {
+            const audioRes = await axios.get(audioData.url, {
                 responseType: 'arraybuffer',
                 headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                    'Referer': 'https://www.youtube.com/',
-                    'Origin': 'https://www.youtube.com'
+                    'User-Agent': UA_MEDIA,
+                    'Referer': 'https://yotomp3.com/'
                 },
                 timeout: 120000,
                 maxContentLength: Infinity,
@@ -192,7 +226,7 @@ async (conn, mek, m, { from, text, reply }) => {
         } catch (audioErr) {
             console.log('Audio buffer fallback to URL:', audioErr.message);
             await conn.sendMessage(from, {
-                audio: { url: audioData.downloadUrl },
+                audio: { url: audioData.url },
                 mimetype,
                 ptt: false,
                 fileName: safeFileName,
@@ -202,7 +236,7 @@ async (conn, mek, m, { from, text, reply }) => {
 
         await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
     } catch (err) {
-        console.log('[IZUKA YTMP3] Error:', err.message);
+        console.log('[YTMP3] Error:', err.message);
         try { await conn.sendMessage(from, { react: { text: "❌", key: mek.key } }); } catch (_) {}
         return reply(`❌ *${toStylistUpper('Audio Download Failed')}*\n\n${err?.message || err}`);
     } finally {
