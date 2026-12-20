@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 // ╔══════════════════════════════════════════╗
 // ║         ⚙️  BASE CONFIG (jawi.js)        ║
 // ╚══════════════════════════════════════════╝
-const SERVERS_URL = `${API_BASE_URL}/server`;
+const SERVERS_URL = `${API_BASE_URL}/servers`;
 const KEY = SECURITY_KEY;
 const BOT_NAME = 'KAMRAN-MD';
 
