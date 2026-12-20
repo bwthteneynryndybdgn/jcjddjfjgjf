@@ -1,1 +1,606 @@
-const _0x42dd73=_0x5006;(function(_0x130ec4,_0x48cd8b){const _0x529e84=_0x5006,_0x41b30b=_0x130ec4();while(!![]){try{const _0x1efabf=-parseInt(_0x529e84(0x2bb))/0x1*(-parseInt(_0x529e84(0x28d))/0x2)+parseInt(_0x529e84(0x304))/0x3*(parseInt(_0x529e84(0x20c))/0x4)+-parseInt(_0x529e84(0x2d4))/0x5*(-parseInt(_0x529e84(0x34e))/0x6)+parseInt(_0x529e84(0x239))/0x7*(-parseInt(_0x529e84(0x203))/0x8)+-parseInt(_0x529e84(0x31d))/0x9+parseInt(_0x529e84(0x359))/0xa*(-parseInt(_0x529e84(0x358))/0xb)+parseInt(_0x529e84(0x2fb))/0xc*(parseInt(_0x529e84(0x29f))/0xd);if(_0x1efabf===_0x48cd8b)break;else _0x41b30b['push'](_0x41b30b['shift']());}catch(_0x2a03e6){_0x41b30b['push'](_0x41b30b['shift']());}}}(_0x1a1e,0x5dc70));import{fileURLToPath}from'\x75\x72\x6c';import{cmd}from'\x2e\x2e\x2f\x63\x6f\x6d\x6d\x61\x6e\x64\x2e\x6a\x73';import _0x5ccb2f from'\x61\x78\x69\x6f\x73';import{lidToPhone}from'\x2e\x2e\x2f\x6c\x69\x62\x2f\x66\x75\x6e\x63\x74\x69\x6f\x6e\x73\x2e\x6a\x73';const __filename=fileURLToPath(import.meta.url),API_URL=_0x42dd73(0x2d0)+_0x42dd73(0x32b)+_0x42dd73(0x2f1)+'\x73',CHREACT_KEY=_0x42dd73(0x2c6),toStylistUpper=_0x55e1f5=>{const _0x86e157=_0x42dd73,_0x5bd6cb={'\x6c\x65\x59\x54\x76':function(_0x5d1bb9,_0x131731){return _0x5d1bb9!==_0x131731;},'\x4b\x79\x59\x44\x50':'\x73\x74\x72\x69\x6e\x67'};if(!_0x55e1f5||_0x5bd6cb[_0x86e157(0x269)](typeof _0x55e1f5,_0x5bd6cb['\x4b\x79\x59\x44\x50']))return'';const _0x1c0323={'\x61':'\u1d00','\x62':'\u0299','\x63':'\u1d04','\x64':'\u1d05','\x65':'\u1d07','\x66':'\u0493','\x67':'\u0262','\x68':'\u029c','\x69':'\u026a','\x6a':'\u1d0a','\x6b':'\u1d0b','\x6c':'\u029f','\x6d':'\u1d0d','\x6e':'\u0274','\x6f':'\u1d0f','\x70':'\u1d18','\x71':'\u01eb','\x72':'\u0280','\x73':'\x73','\x74':'\u1d1b','\x75':'\u1d1c','\x76':'\u1d20','\x77':'\u1d21','\x78':'\x78','\x79':'\u028f','\x7a':'\u1d22','\x41':'\u1d00','\x42':'\u0299','\x43':'\u1d04','\x44':'\u1d05','\x45':'\u1d07','\x46':'\u0493','\x47':'\u0262','\x48':'\u029c','\x49':'\u026a','\x4a':'\u1d0a','\x4b':'\u1d0b','\x4c':'\u029f','\x4d':'\u1d0d','\x4e':'\u0274','\x4f':'\u1d0f','\x50':'\u1d18','\x51':'\u01eb','\x52':'\u0280','\x53':'\x73','\x54':'\u1d1b','\x55':'\u1d1c','\x56':'\u1d20','\x57':'\u1d21','\x58':'\x78','\x59':'\u028f','\x5a':'\u1d22'};return _0x55e1f5[_0x86e157(0x222)]('')[_0x86e157(0x24b)](_0x5a2a96=>_0x1c0323[_0x5a2a96]||_0x5a2a96)[_0x86e157(0x2ea)]('');};function getCountStatus(_0x5daee0){const _0x5c4ec4=_0x42dd73,_0x49b5ce={'\x4b\x47\x6d\x6a\x59':'\x30\x7c\x34\x7c\x31\x7c\x32\x7c\x35\x7c'+'\x33','\x6c\x74\x74\x72\x47':function(_0x5364f6,_0x264a7e){return _0x5364f6===_0x264a7e;},'\x4b\x4d\x6d\x75\x4b':function(_0x5cacd6,_0x1df857){return _0x5cacd6>=_0x1df857;}},_0x8f4d6e=_0x49b5ce[_0x5c4ec4(0x2d1)][_0x5c4ec4(0x222)]('\x7c');let _0x88d4d1=0x0;while(!![]){switch(_0x8f4d6e[_0x88d4d1++]){case'\x30':if(_0x49b5ce['\x6c\x74\x74\x72\x47'](_0x5daee0,0x32))return'\ud83d\udd34';continue;case'\x31':if(_0x49b5ce[_0x5c4ec4(0x209)](_0x5daee0,0x1e))return'\ud83d\udfe1';continue;case'\x32':if(_0x49b5ce[_0x5c4ec4(0x209)](_0x5daee0,0x14))return'\ud83d\udfe0';continue;case'\x33':return'\ud83d\udfe2';case'\x34':if(_0x49b5ce['\x4b\x4d\x6d\x75\x4b'](_0x5daee0,0x28))return'\ud83d\udfe3';continue;case'\x35':if(_0x5daee0>=0xa)return'\ud83d\udd35';continue;}break;}}function parseEmojis(_0xdb1ce){const _0x5b6abc=_0x42dd73;let _0x111a87=[];const _0x5e2eba=_0xdb1ce[_0x5b6abc(0x222)]('\x2c')[_0x5b6abc(0x24b)](_0x410b8b=>_0x410b8b[_0x5b6abc(0x21a)]())[_0x5b6abc(0x24e)](_0x2f052c=>_0x2f052c);for(const _0x20923e of _0x5e2eba){const _0xc8b8a4=/[\p{Emoji}\u200d]/u;if(_0xc8b8a4[_0x5b6abc(0x266)](_0x20923e))_0x111a87[_0x5b6abc(0x1f8)](_0x20923e);}return _0x111a87;}function validateEmojis(_0x4e463d){const _0x2633f1=_0x42dd73,_0x2fcf14={'\x50\x6b\x4e\x4c\x42':function(_0x36883f,_0x1a31e3){return _0x36883f(_0x1a31e3);},'\x51\x55\x51\x6d\x7a':_0x2633f1(0x278)+_0x2633f1(0x27e)+'\x64\x21','\x79\x5a\x62\x43\x6d':function(_0x52ac3d,_0x3b1faf){return _0x52ac3d(_0x3b1faf);},'\x44\x62\x72\x4d\x68':'\x49\x6e\x76\x61\x6c\x69\x64\x20\x66\x6f'+_0x2633f1(0x306)+_0x2633f1(0x2b3)+_0x2633f1(0x263)+_0x2633f1(0x284)+'\x6d\x6d\x61\x73','\x4e\x57\x58\x6d\x59':_0x2633f1(0x2a2)};if(!_0x4e463d||_0x4e463d[_0x2633f1(0x21f)]===0x0)return{'\x76\x61\x6c\x69\x64':![],'\x65\x72\x72\x6f\x72':'\u274c\x20\x2a'+_0x2fcf14[_0x2633f1(0x2dd)](toStylistUpper,_0x2fcf14[_0x2633f1(0x29b)])+_0x2633f1(0x30c)+_0x2fcf14['\x79\x5a\x62\x43\x6d'](toStylistUpper,'\x45\x78\x61\x6d\x70\x6c\x65')+(_0x2633f1(0x2ff)+_0x2633f1(0x25d)+_0x2633f1(0x20e)+'\x6f\x6d\x2f\x63\x68\x61\x6e\x6e\x65\x6c'+_0x2633f1(0x323)+'\u2764\ufe0f\x2c\ud83d\udd25')};const _0x3b355e=/[\p{Emoji}\u200d]{2,}/u,_0x4c097a=_0x4e463d[_0x2633f1(0x2c1)](_0x42b6f2=>_0x3b355e[_0x2633f1(0x266)](_0x42b6f2));if(_0x4c097a)return{'\x76\x61\x6c\x69\x64':![],'\x65\x72\x72\x6f\x72':_0x2633f1(0x348)+_0x2fcf14[_0x2633f1(0x257)](toStylistUpper,_0x2fcf14[_0x2633f1(0x27f)])+_0x2633f1(0x30c)+toStylistUpper(_0x2fcf14[_0x2633f1(0x2ab)])+(_0x2633f1(0x2ff)+_0x2633f1(0x208)+_0x2633f1(0x259))};return{'\x76\x61\x6c\x69\x64':!![],'\x65\x6d\x6f\x6a\x69\x73':_0x4e463d};}function parseServerSelection(_0x3bfa5c){const _0x37dafd=_0x42dd73,_0xa4625c={'\x52\x78\x50\x4a\x6d':_0x37dafd(0x350),'\x4b\x54\x4d\x6d\x46':function(_0x927477,_0x5b20dc){return _0x927477>_0x5b20dc;},'\x7a\x6e\x54\x59\x41':'\x73\x70\x65\x63\x69\x66\x69\x63','\x74\x61\x73\x53\x57':function(_0x56a64e,_0x218262){return _0x56a64e(_0x218262);},'\x4a\x4e\x47\x48\x4e':function(_0xcf5115,_0x3c57a4){return _0xcf5115>_0x3c57a4;},'\x6a\x59\x72\x46\x42':_0x37dafd(0x20a),'\x71\x68\x53\x54\x50':'\x72\x61\x6e\x67\x65'};if(!_0x3bfa5c)return{'\x74\x79\x70\x65':_0xa4625c['\x52\x78\x50\x4a\x6d'],'\x73\x65\x72\x76\x65\x72\x73':null};const _0x5dd795=_0x3bfa5c[_0x37dafd(0x29e)](/^#([\d\/]+)$/);if(_0x5dd795){const _0x10f983=_0x5dd795[0x1][_0x37dafd(0x222)]('\x2f')[_0x37dafd(0x24b)](_0xffe8ac=>parseInt(_0xffe8ac))[_0x37dafd(0x24e)](_0x5971bd=>!isNaN(_0x5971bd)&&_0x5971bd>0x0);if(_0xa4625c[_0x37dafd(0x34a)](_0x10f983['\x6c\x65\x6e\x67\x74\x68'],0x0))return{'\x74\x79\x70\x65':_0xa4625c[_0x37dafd(0x23b)],'\x73\x65\x72\x76\x65\x72\x73':_0x10f983};}const _0x3d1248=_0x3bfa5c[_0x37dafd(0x29e)](/^&(\d+)$/);if(_0x3d1248){const _0xb28543=_0xa4625c['\x74\x61\x73\x53\x57'](parseInt,_0x3d1248[0x1]);if(_0xa4625c['\x4a\x4e\x47\x48\x4e'](_0xb28543,0x0))return{'\x74\x79\x70\x65':_0xa4625c[_0x37dafd(0x2f8)],'\x63\x6f\x75\x6e\x74':_0xb28543};}const _0x3f96de=_0x3bfa5c[_0x37dafd(0x29e)](/^&(\d+)\+(\d+)$/);if(_0x3f96de){const _0x8c24bc=_0xa4625c[_0x37dafd(0x1f3)](parseInt,_0x3f96de[0x1]),_0x2b17ea=parseInt(_0x3f96de[0x2]);if(_0xa4625c[_0x37dafd(0x34a)](_0x8c24bc,0x0)&&_0x2b17ea>0x0&&_0x8c24bc<=_0x2b17ea)return{'\x74\x79\x70\x65':_0xa4625c[_0x37dafd(0x260)],'\x73\x74\x61\x72\x74':_0x8c24bc,'\x65\x6e\x64':_0x2b17ea};}return{'\x74\x79\x70\x65':_0x37dafd(0x350),'\x73\x65\x72\x76\x65\x72\x73':null};}function getSelectedServers(_0x2c2560,_0x5cc808){const _0x44dbcf=_0x42dd73,_0x51c5c2={'\x55\x64\x4e\x56\x67':function(_0x53d91e,_0x50fd28){return _0x53d91e===_0x50fd28;},'\x61\x4b\x73\x6a\x78':_0x44dbcf(0x350),'\x47\x4e\x53\x7a\x79':function(_0x31742c,_0x1c9013){return _0x31742c===_0x1c9013;},'\x6e\x67\x72\x5a\x6d':_0x44dbcf(0x2b8),'\x70\x6e\x75\x46\x46':function(_0x50c1ff,_0x8d972b){return _0x50c1ff<=_0x8d972b;},'\x6a\x65\x5a\x45\x43':function(_0x1ba494,_0x4a0052){return _0x1ba494-_0x4a0052;},'\x46\x50\x4b\x78\x50':_0x44dbcf(0x20a),'\x5a\x59\x44\x42\x7a':function(_0x1e7343,_0x846cde){return _0x1e7343===_0x846cde;},'\x6a\x4f\x59\x66\x66':_0x44dbcf(0x352)};if(!_0x5cc808||_0x51c5c2[_0x44dbcf(0x21e)](_0x5cc808[_0x44dbcf(0x24d)],_0x51c5c2[_0x44dbcf(0x2be)]))return _0x2c2560;if(_0x51c5c2[_0x44dbcf(0x297)](_0x5cc808['\x74\x79\x70\x65'],_0x51c5c2[_0x44dbcf(0x240)])){const _0x16ae32=[];for(const _0x3861d0 of _0x5cc808[_0x44dbcf(0x293)]){if(_0x51c5c2[_0x44dbcf(0x2b6)](_0x3861d0,_0x2c2560[_0x44dbcf(0x21f)]))_0x16ae32[_0x44dbcf(0x1f8)](_0x2c2560[_0x51c5c2['\x6a\x65\x5a\x45\x43'](_0x3861d0,0x1)]);}return _0x16ae32;}if(_0x5cc808[_0x44dbcf(0x24d)]===_0x51c5c2[_0x44dbcf(0x322)])return _0x2c2560[_0x44dbcf(0x335)](0x0,_0x5cc808[_0x44dbcf(0x309)]);if(_0x51c5c2[_0x44dbcf(0x33d)](_0x5cc808[_0x44dbcf(0x24d)],_0x51c5c2[_0x44dbcf(0x2b1)])){const _0x1e9a7e=Math['\x6d\x61\x78'](0x0,_0x51c5c2['\x6a\x65\x5a\x45\x43'](_0x5cc808[_0x44dbcf(0x202)],0x1)),_0xdc9104=Math[_0x44dbcf(0x228)](_0x2c2560[_0x44dbcf(0x21f)],_0x5cc808[_0x44dbcf(0x347)]);return _0x2c2560[_0x44dbcf(0x335)](_0x1e9a7e,_0xdc9104);}return _0x2c2560;}function getServerSelectionExplanation(_0x1fc757,_0x3d0e7f){const _0x1a6bc2=_0x42dd73,_0x219fe2={'\x63\x6c\x79\x43\x4b':_0x1a6bc2(0x33c),'\x44\x72\x78\x75\x5a':function(_0x4abce2,_0x133897){return _0x4abce2===_0x133897;},'\x69\x6f\x46\x56\x6a':_0x1a6bc2(0x20a),'\x78\x6e\x67\x5a\x66':function(_0xd3aa5a,_0x5e086f){return _0xd3aa5a(_0x5e086f);},'\x63\x4c\x5a\x4c\x75':_0x1a6bc2(0x2ee),'\x73\x63\x4e\x56\x6f':'\x73\x65\x72\x76\x65\x72\x73','\x4d\x4a\x6a\x51\x55':function(_0x98a48b,_0x573119){return _0x98a48b(_0x573119);},'\x48\x7a\x44\x6e\x77':'\x41\x6c\x6c','\x64\x74\x50\x4f\x64':_0x1a6bc2(0x2b8),'\x42\x4c\x59\x62\x44':_0x1a6bc2(0x360)+_0x1a6bc2(0x264),'\x72\x54\x65\x6d\x78':'\x61\x6c\x6c','\x57\x6f\x48\x68\x62':'\x72\x61\x6e\x67\x65','\x73\x4e\x42\x66\x61':function(_0x42b40d,_0x3c9ab6){return _0x42b40d(_0x3c9ab6);},'\x72\x6f\x6e\x71\x7a':_0x1a6bc2(0x261),'\x65\x4b\x6f\x70\x43':function(_0x58bc21,_0x2e2e90){return _0x58bc21(_0x2e2e90);}},_0xe22cbc=_0x219fe2['\x63\x6c\x79\x43\x4b'][_0x1a6bc2(0x222)]('\x7c');let _0x59778f=0x0;while(!![]){switch(_0xe22cbc[_0x59778f++]){case'\x30':if(_0x219fe2[_0x1a6bc2(0x2d7)](_0x1fc757['\x74\x79\x70\x65'],_0x219fe2['\x69\x6f\x46\x56\x6a']))return _0x1a6bc2(0x362)+_0x219fe2[_0x1a6bc2(0x2c9)](toStylistUpper,_0x219fe2[_0x1a6bc2(0x35a)])+'\x20'+_0x1fc757[_0x1a6bc2(0x309)]+'\x20'+toStylistUpper(_0x219fe2[_0x1a6bc2(0x219)])+'\x2a';continue;case'\x31':return _0x1a6bc2(0x216)+_0x219fe2[_0x1a6bc2(0x22c)](toStylistUpper,_0x219fe2['\x48\x7a\x44\x6e\x77'])+'\x20'+_0x3d0e7f+'\x20'+_0x219fe2['\x78\x6e\x67\x5a\x66'](toStylistUpper,_0x219fe2['\x73\x63\x4e\x56\x6f'])+'\x2a';case'\x32':if(_0x219fe2[_0x1a6bc2(0x2d7)](_0x1fc757[_0x1a6bc2(0x24d)],_0x219fe2[_0x1a6bc2(0x2f3)]))return _0x1a6bc2(0x362)+toStylistUpper(_0x219fe2[_0x1a6bc2(0x1f7)])+_0x1a6bc2(0x225)+_0x1fc757[_0x1a6bc2(0x293)][_0x1a6bc2(0x2ea)]('\x2f');continue;case'\x33':if(!_0x1fc757||_0x1fc757[_0x1a6bc2(0x24d)]===_0x219fe2[_0x1a6bc2(0x1eb)])return'\ud83c\udf10\x20\x2a'+_0x219fe2[_0x1a6bc2(0x2c9)](toStylistUpper,_0x219fe2['\x48\x7a\x44\x6e\x77'])+'\x20'+_0x3d0e7f+'\x20'+_0x219fe2[_0x1a6bc2(0x22c)](toStylistUpper,_0x219fe2[_0x1a6bc2(0x219)])+'\x2a';continue;case'\x34':if(_0x219fe2[_0x1a6bc2(0x2d7)](_0x1fc757['\x74\x79\x70\x65'],_0x219fe2[_0x1a6bc2(0x2c2)]))return _0x1a6bc2(0x362)+_0x219fe2[_0x1a6bc2(0x210)](toStylistUpper,_0x219fe2[_0x1a6bc2(0x276)])+'\x20'+_0x1fc757[_0x1a6bc2(0x202)]+'\x20'+_0x219fe2[_0x1a6bc2(0x289)](toStylistUpper,'\x74\x6f')+'\x20'+_0x1fc757[_0x1a6bc2(0x347)]+'\x2a';continue;}break;}}function isValidChannelPostUrl(_0x506e31){const _0x11065c=_0x42dd73,_0x3f0366=/^https?:\/\/(?:www\.)?whatsapp\.com\/channel\/[a-zA-Z0-9]+\/\d+$/;return _0x3f0366[_0x11065c(0x266)](_0x506e31);}function _0x5006(_0x210b34,_0x20c038){_0x210b34=_0x210b34-0x1eb;const _0x1a1e9f=_0x1a1e();let _0x500638=_0x1a1e9f[_0x210b34];if(_0x5006['\x50\x58\x62\x4e\x7a\x49']===undefined){var _0x2a50bd=function(_0x1659cf){const _0x5cdf8d='\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a\x41\x42\x43\x44\x45\x46\x47\x48\x49\x4a\x4b\x4c\x4d\x4e\x4f\x50\x51\x52\x53\x54\x55\x56\x57\x58\x59\x5a\x30\x31\x32\x33\x34\x35\x36\x37\x38\x39\x2b\x2f\x3d';let _0xe37621='',_0x28716b='';for(let _0x17f218=0x0,_0x443a9f,_0x110ed6,_0x47832a=0x0;_0x110ed6=_0x1659cf['\x63\x68\x61\x72\x41\x74'](_0x47832a++);~_0x110ed6&&(_0x443a9f=_0x17f218%0x4?_0x443a9f*0x40+_0x110ed6:_0x110ed6,_0x17f218++%0x4)?_0xe37621+=String['\x66\x72\x6f\x6d\x43\x68\x61\x72\x43\x6f\x64\x65'](0xff&_0x443a9f>>(-0x2*_0x17f218&0x6)):0x0){_0x110ed6=_0x5cdf8d['\x69\x6e\x64\x65\x78\x4f\x66'](_0x110ed6);}for(let _0x5df3b3=0x0,_0x20333a=_0xe37621['\x6c\x65\x6e\x67\x74\x68'];_0x5df3b3<_0x20333a;_0x5df3b3++){_0x28716b+='\x25'+('\x30\x30'+_0xe37621['\x63\x68\x61\x72\x43\x6f\x64\x65\x41\x74'](_0x5df3b3)['\x74\x6f\x53\x74\x72\x69\x6e\x67'](0x10))['\x73\x6c\x69\x63\x65'](-0x2);}return decodeURIComponent(_0x28716b);};_0x5006['\x44\x75\x41\x45\x6d\x59']=_0x2a50bd,_0x5006['\x70\x65\x4f\x51\x4c\x55']={},_0x5006['\x50\x58\x62\x4e\x7a\x49']=!![];}const _0x116ea2=_0x1a1e9f[0x0];_0x5006['\x71\x73\x45\x6f\x71\x6a']!==_0x116ea2&&(_0x5006['\x70\x65\x4f\x51\x4c\x55']={},_0x5006['\x71\x73\x45\x6f\x71\x6a']=_0x116ea2);const _0x30d44e=_0x5006['\x70\x65\x4f\x51\x4c\x55'][_0x210b34];return _0x30d44e===undefined?(_0x500638=_0x5006['\x44\x75\x41\x45\x6d\x59'](_0x500638),_0x5006['\x70\x65\x4f\x51\x4c\x55'][_0x210b34]=_0x500638):_0x500638=_0x30d44e,_0x500638;}function _0x1a1e(){const _0x1f8bb9=['\x6f\x49\x4f\x47\x6c\x4d\x6e\x4f\x43\x4d\x76\x48\x79\x57','\x38\x6a\x2b\x75\x54\x63\x62\x70\x72\x4b\x7a\x6d\x73\x75\x35\x66','\x44\x68\x6a\x35\x69\x67\x66\x4e\x79\x77\x4c\x55\x69\x61','\x43\x4b\x7a\x68\x44\x65\x4b','\x43\x33\x72\x46\x44\x78\x6a\x53\x70\x49\x62\x42\x7a\x71','\x6e\x4a\x65\x30\x6e\x4a\x43\x35\x79\x30\x72\x6a\x77\x68\x66\x41','\x71\x32\x48\x48\x42\x4d\x35\x4c\x42\x61','\x43\x4d\x31\x48\x44\x63\x65\x47\x75\x67\x58\x4c\x79\x71','\x75\x68\x44\x6b\x77\x4c\x71','\x79\x4b\x66\x69\x76\x76\x4f','\x79\x32\x39\x31\x42\x4e\x71','\x69\x67\x66\x32\x79\x77\x4c\x53\x79\x77\x6a\x53\x7a\x71','\x79\x78\x72\x5a\x71\x78\x62\x57\x69\x67\x6e\x4f\x79\x71','\x6b\x47\x4f\x51','\x69\x67\x7a\x56\x44\x77\x35\x4b\x69\x71','\x74\x77\x72\x6b\x74\x4e\x4f','\x42\x67\x66\x30\x7a\x78\x69\x55','\x41\x33\x48\x6d\x79\x33\x61','\x77\x67\x39\x54\x43\x33\x43','\x79\x32\x39\x4b\x7a\x71','\x75\x4b\x7a\x32\x41\x32\x6d','\x75\x4d\x76\x48\x79\x33\x72\x50\x42\x32\x35\x5a\x69\x61','\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x59\x4e\x63\x47\x4f','\x72\x77\x31\x56\x41\x4d\x4c\x5a','\x75\x4d\x76\x48\x79\x33\x71\x47\x43\x67\x39\x5a\x44\x61','\x73\x67\x48\x33\x44\x66\x61','\x79\x4d\x39\x57\x7a\x75\x38','\x7a\x78\x48\x30\x43\x4d\x66\x4a\x44\x63\x62\x4a\x41\x61','\x79\x32\x48\x32\x42\x33\x72\x4c','\x74\x4d\x38\x47\x43\x32\x76\x59\x44\x4d\x76\x59\x43\x57','\x6e\x4a\x65\x32\x6f\x64\x43\x35\x6f\x65\x7a\x33\x7a\x4c\x4c\x6c\x45\x47','\x79\x32\x48\x48\x42\x4d\x35\x4c\x42\x63\x39\x34\x45\x61','\x42\x33\x48\x74\x75\x4b\x6d','\x72\x4d\x66\x50\x42\x67\x76\x4b\x69\x68\x72\x56\x69\x61','\x79\x77\x35\x4b\x69\x67\x66\x4a\x44\x67\x4c\x32\x7a\x71','\x72\x4c\x62\x6c\x45\x66\x61','\x6c\x30\x4c\x65\x6c\x5a\x65\x59\x6d\x59\x64\x57\x4e\x35\x49\x63\x6c\x61','\x42\x67\x58\x56\x44\x32\x76\x4b\x69\x71','\x76\x4d\x39\x30\x7a\x73\x62\x56\x42\x49\x62\x78\x41\x61','\x43\x67\x66\x50\x43\x47','\x74\x4b\x50\x66\x77\x68\x79','\x43\x68\x72\x33\x75\x4d\x6d','\x7a\x59\x62\x4a\x42\x32\x72\x4c\x69\x67\x7a\x56\x43\x47','\x72\x78\x62\x50\x71\x4e\x43','\x43\x4d\x66\x55\x42\x77\x71\x55\x45\x4d\x39\x55\x7a\x71','\x74\x33\x7a\x4c\x43\x4e\x7a\x50\x7a\x78\x43','\x75\x67\x66\x36\x72\x30\x79','\x7a\x78\x6a\x59\x42\x33\x69','\x74\x33\x50\x4e\x71\x78\x65','\x71\x77\x54\x4c\x42\x4c\x79','\x77\x66\x62\x52\x44\x76\x61','\x76\x4c\x4c\x71\x74\x4b\x71','\x74\x32\x35\x53\x45\x73\x62\x70\x74\x4b\x75\x47\x42\x57','\x45\x75\x58\x6a\x44\x76\x4b','\x43\x32\x58\x50\x79\x32\x75','\x77\x75\x4c\x5a\x45\x65\x34','\x79\x32\x48\x48\x42\x4d\x35\x4c\x42\x66\x39\x57\x42\x57','\x42\x4d\x35\x4c\x42\x63\x62\x57\x42\x32\x58\x53\x69\x61','\x79\x32\x39\x4b\x7a\x73\x34\x47\x75\x67\x58\x4c\x79\x71','\x42\x4d\x71\x47\x7a\x78\x6a\x59\x42\x33\x69\x36','\x73\x4e\x6a\x76\x43\x4e\x4b','\x6d\x33\x57\x59\x46\x64\x62\x38\x6e\x68\x57\x58','\x77\x4c\x4c\x65\x71\x4e\x4f','\x76\x76\x6a\x6d\x69\x71','\x6c\x33\x44\x4f\x79\x78\x72\x5a\x79\x78\x62\x57\x6c\x47','\x6c\x4e\x7a\x56\x44\x67\x75\x47\x70\x67\x6e\x4f\x79\x71','\x7a\x77\x6e\x30\x7a\x77\x71\x48','\x75\x67\x39\x33\x7a\x78\x6a\x4c\x7a\x63\x62\x49\x45\x71','\x7a\x73\x34\x47\x75\x67\x58\x4c\x79\x78\x6e\x4c\x69\x61','\x44\x78\x6a\x53\x70\x49\x61\x38\x42\x33\x62\x30\x41\x71','\x6c\x4e\x62\x48\x41\x78\x69\x47\x6f\x74\x69\x5a\x6d\x71','\x6f\x74\x69\x5a\x6d\x74\x71\x33\x6d\x74\x79\x34\x6d\x57','\x7a\x77\x35\x4b','\x34\x50\x32\x6d\x69\x63\x4f','\x42\x4d\x76\x59\x69\x65\x39\x55\x42\x68\x4b\x50','\x73\x31\x72\x6e\x42\x75\x79','\x43\x4d\x66\x55\x7a\x67\x39\x54','\x44\x65\x66\x49\x44\x33\x4f','\x6f\x74\x69\x5a\x6d\x4a\x65\x35\x6d\x5a\x61\x57\x6e\x71','\x6e\x64\x6a\x53\x71\x77\x54\x79\x42\x31\x79','\x74\x33\x62\x30\x41\x77\x39\x55','\x79\x77\x58\x53','\x72\x78\x6a\x59\x42\x33\x69\x47\x43\x68\x6a\x56\x79\x57','\x43\x4d\x66\x55\x7a\x32\x75','\x44\x4d\x66\x53\x41\x77\x71','\x34\x50\x77\x72\x69\x70\x63\x46\x4e\x36\x69\x47\x6b\x47','\x42\x67\x58\x56\x44\x32\x76\x4b\x69\x63\x48\x48\x6c\x61','\x69\x65\x4c\x65\x43\x59\x62\x4d\x43\x4d\x39\x54\x69\x61','\x44\x65\x76\x7a\x75\x30\x47','\x6e\x74\x4b\x59\x6d\x5a\x76\x4e\x77\x68\x66\x79\x43\x4b\x30','\x6e\x74\x6d\x57\x71\x75\x58\x32\x7a\x33\x4c\x53','\x79\x30\x58\x41\x74\x68\x75','\x73\x30\x76\x52\x72\x67\x4f','\x71\x67\x58\x50\x7a\x61','\x71\x78\x6e\x65\x7a\x30\x6d','\x6d\x4a\x6d\x58\x6e\x64\x43\x58\x6e\x4a\x48\x79\x77\x61','\x69\x73\x4f\x6b\x63\x49\x50\x66\x43\x4e\x6a\x56\x43\x47','\x75\x33\x62\x4c\x79\x32\x4c\x4d\x41\x77\x6d\x47\x43\x57','\x41\x75\x6a\x76\x74\x32\x4b','\x38\x6a\x2b\x6f\x52\x59\x61\x51','\x44\x77\x58\x65\x41\x4b\x38','\x34\x50\x77\x41\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71','\x42\x33\x72\x4c\x69\x67\x48\x30\x44\x68\x62\x5a\x6f\x47','\x44\x67\x4c\x56\x42\x49\x65','\x44\x4b\x76\x53\x44\x4c\x79','\x41\x77\x66\x41\x76\x4d\x71','\x44\x68\x76\x5a','\x73\x77\x35\x32\x79\x77\x58\x50\x7a\x63\x62\x76\x75\x47','\x43\x4c\x72\x4c\x42\x78\x47','\x41\x77\x35\x4a\x42\x68\x76\x4b\x7a\x78\x6d','\x44\x78\x62\x32\x75\x75\x43','\x42\x77\x76\x5a\x43\x32\x66\x4e\x7a\x71','\x75\x32\x76\x59\x44\x4d\x76\x59\x69\x65\x58\x50\x43\x57','\x42\x65\x6e\x4f\x71\x78\x75','\x73\x66\x72\x6a\x43\x68\x4f','\x44\x67\x39\x74\x44\x68\x6a\x50\x42\x4d\x43','\x44\x67\x66\x5a\x75\x31\x43','\x42\x4d\x66\x54\x7a\x71','\x7a\x65\x6e\x35\x72\x66\x69','\x79\x33\x7a\x6d\x72\x65\x4f','\x71\x4b\x58\x7a\x79\x4b\x71','\x43\x68\x76\x5a\x41\x61','\x44\x78\x6a\x53\x70\x49\x62\x48','\x75\x66\x72\x4c\x42\x78\x69','\x43\x67\x39\x5a\x44\x65\x4c\x4b','\x75\x4d\x76\x48\x79\x33\x71\x47\x44\x67\x38\x47\x76\x57','\x69\x68\x76\x5a\x7a\x78\x6a\x5a\x69\x63\x48\x70\x44\x57','\x77\x4b\x35\x41\x77\x4e\x61','\x7a\x78\x6a\x32\x7a\x78\x6a\x5a\x69\x68\x6e\x4c\x42\x61','\x72\x67\x48\x31\x43\x4c\x61','\x69\x67\x76\x59\x43\x4d\x39\x59\x6f\x47','\x43\x33\x72\x48\x43\x4e\x71','\x6d\x4a\x4b\x32\x45\x66\x50\x59\x75\x4d\x72\x6e','\x72\x32\x76\x30\x69\x68\x62\x48\x41\x78\x6a\x50\x42\x47','\x72\x77\x50\x77\x45\x67\x6d','\x42\x4c\x48\x62\x72\x33\x71','\x79\x4c\x7a\x31\x44\x4d\x6d','\x44\x63\x62\x53\x41\x77\x35\x52\x69\x70\x63\x46\x4d\x69\x69\x53\x34\x50\x32\x4b\x37\x37\x49\x70','\x73\x30\x31\x54\x44\x75\x53','\x7a\x4d\x4c\x59\x43\x33\x71','\x42\x65\x58\x5a\x7a\x32\x30','\x6e\x68\x6a\x62\x42\x65\x7a\x6d\x75\x71','\x44\x68\x72\x57\x43\x5a\x4f\x56\x6c\x33\x44\x4f\x79\x71','\x44\x32\x48\x48\x44\x68\x6e\x48\x43\x68\x61\x55\x79\x57','\x6f\x74\x69\x5a\x6d\x74\x4b\x31\x6d\x64\x79\x34\x6d\x57','\x43\x30\x35\x63\x7a\x4d\x65','\x7a\x59\x62\x57\x79\x77\x4c\x59\x41\x77\x35\x4e\x69\x61','\x71\x32\x39\x4b\x7a\x73\x62\x6a\x42\x4d\x7a\x56','\x6f\x49\x4f\x47\x79\x61','\x74\x32\x35\x68\x43\x75\x69','\x42\x77\x39\x51\x41\x78\x6e\x44\x69\x66\x54\x5a\x7a\x71','\x38\x6a\x2b\x6d\x4b\x63\x61\x51','\x7a\x78\x6e\x5a\x41\x77\x35\x4e\x69\x68\x6a\x4c\x43\x71','\x71\x32\x48\x4c\x79\x32\x53\x47\x43\x32\x76\x59\x44\x47','\x43\x32\x6e\x6f\x76\x4d\x38','\x44\x68\x6a\x50\x42\x71','\x71\x4b\x58\x57\x45\x67\x53','\x6c\x4e\x6e\x30\x79\x78\x72\x31\x43\x57','\x75\x33\x76\x4a\x79\x32\x76\x5a\x43\x32\x7a\x31\x42\x61','\x76\x77\x72\x6f\x76\x4d\x43','\x42\x67\x76\x55\x7a\x33\x72\x4f','\x7a\x78\x69\x47\x42\x67\x4c\x5a\x44\x63\x34','\x43\x49\x62\x54\x41\x77\x44\x4f\x44\x63\x62\x49\x7a\x71','\x43\x33\x62\x53\x41\x78\x71','\x34\x50\x77\x72\x69\x70\x63\x46\x4a\x51\x38\x47\x6b\x47','\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71','\x6f\x49\x4f\x47\x69\x57','\x34\x50\x77\x72\x69\x70\x63\x46\x4c\x51\x78\x56\x55\x69\x38\x47','\x73\x33\x6a\x30\x76\x4d\x6d','\x42\x77\x4c\x55','\x42\x67\x76\x4a\x44\x67\x4c\x56\x42\x4c\x30','\x74\x63\x62\x4d\x42\x33\x6a\x54\x79\x78\x71\x48','\x42\x4b\x7a\x32\x41\x4b\x75','\x74\x75\x50\x51\x75\x76\x75','\x72\x4c\x6a\x72\x7a\x4c\x71','\x6b\x47\x4f\x51\x72\x78\x48\x48\x42\x78\x62\x53\x7a\x71','\x44\x4d\x4c\x4b\x7a\x73\x62\x48\x42\x49\x62\x56\x43\x61','\x7a\x4d\x76\x30\x79\x32\x47\x47\x43\x32\x76\x59\x44\x47','\x74\x32\x35\x53\x45\x73\x62\x70\x74\x4b\x75\x47\x42\x61','\x43\x4d\x76\x57\x42\x67\x66\x4a\x7a\x71','\x43\x33\x72\x48\x44\x68\x76\x5a','\x75\x67\x58\x4c\x79\x78\x6e\x4c\x69\x68\x62\x59\x42\x57','\x72\x78\x4c\x31\x41\x78\x4b','\x79\x75\x4c\x32\x76\x77\x6d','\x44\x78\x6a\x53\x70\x49\x61\x58','\x6c\x33\x7a\x56\x44\x67\x75\x2f\x41\x32\x76\x35\x70\x71','\x6d\x4a\x71\x35\x6d\x74\x6e\x4a\x7a\x68\x72\x55\x43\x4c\x6d','\x75\x67\x39\x5a\x44\x61','\x45\x4d\x35\x75\x77\x75\x65','\x6a\x4d\x39\x57\x44\x67\x4c\x56\x42\x4a\x30','\x43\x4d\x31\x59\x75\x32\x38','\x34\x50\x77\x72\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x73\x61','\x42\x32\x34\x2b\x69\x66\x54\x5a\x7a\x77\x58\x4c\x79\x57','\x42\x4d\x44\x59\x77\x4d\x30','\x42\x4d\x71\x47\x41\x78\x6d\x47\x43\x4d\x76\x5a\x44\x61','\x69\x67\x39\x55\x42\x68\x4b\x55','\x44\x4d\x4c\x4b\x7a\x73\x62\x48\x69\x67\x6e\x4f\x79\x71','\x43\x32\x75\x47\x44\x68\x6a\x35\x69\x67\x66\x4e\x79\x71','\x44\x77\x76\x5a\x44\x61','\x6e\x64\x43\x58\x6e\x4a\x48\x79\x77\x66\x47','\x45\x63\x38\x58\x6d\x64\x43\x47\x6d\x71\x4f\x55\x44\x47','\x71\x77\x6e\x30\x41\x78\x7a\x4c','\x43\x4c\x39\x5a\x7a\x77\x58\x4c\x79\x33\x72\x50\x42\x57','\x7a\x78\x4b\x39','\x42\x77\x66\x57','\x43\x4d\x76\x48\x79\x33\x71','\x44\x68\x4c\x57\x7a\x71','\x7a\x4d\x4c\x53\x44\x67\x76\x59','\x69\x65\x39\x6f\x74\x65\x4c\x6f\x72\x71','\x76\x67\x39\x30\x79\x77\x57','\x43\x4d\x76\x5a\x43\x67\x39\x55\x43\x32\x75','\x72\x32\x50\x74\x44\x4d\x43','\x74\x4d\x38\x47\x44\x4d\x66\x53\x41\x77\x71\x47\x43\x57','\x75\x33\x72\x48\x44\x68\x76\x5a\x69\x67\x6e\x56\x42\x71','\x6b\x49\x64\x49\x4a\x69\x53\x47\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x59\x4e','\x7a\x4c\x6a\x51\x73\x66\x6d','\x45\x76\x50\x49\x71\x32\x30','\x43\x67\x66\x35\x72\x68\x79','\x6c\x70\x63\x46\x4c\x6b\x75\x53\x38\x6a\x2b\x72\x4a\x59\x5a\x57\x4e\x35\x49\x55','\x73\x32\x66\x54\x43\x4d\x66\x55\x6c\x75\x31\x4b\x69\x61','\x7a\x4c\x66\x34\x72\x65\x34','\x38\x6a\x2b\x46\x4f\x73\x62\x6f\x74\x59\x62\x65\x71\x76\x72\x62','\x44\x63\x62\x4f\x44\x68\x72\x57\x43\x5a\x4f\x56\x6c\x57','\x76\x78\x6e\x48\x7a\x32\x75','\x42\x4d\x35\x4c\x42\x66\x39\x57\x42\x33\x6e\x30\x78\x57','\x43\x77\x48\x74\x76\x66\x61','\x75\x32\x76\x59\x44\x4d\x76\x59\x43\x57','\x6f\x49\x4f\x47','\x7a\x73\x62\x48\x42\x67\x57\x47\x7a\x77\x31\x56\x41\x47','\x7a\x78\x6a\x32\x7a\x78\x6a\x5a','\x6f\x49\x4f\x6b\x6c\x4e\x7a\x56\x44\x67\x75\x47\x41\x61','\x44\x67\x76\x5a\x44\x61','\x6f\x74\x69\x5a\x6d\x5a\x69\x31\x6f\x74\x65\x30\x6f\x61','\x42\x32\x34\x2b\x69\x66\x54\x5a\x7a\x78\x6a\x32\x7a\x71','\x42\x67\x76\x7a\x76\x68\x79','\x6f\x49\x4f\x47\x6c\x4e\x7a\x56\x44\x67\x75\x47\x70\x61','\x75\x67\x66\x50\x43\x4d\x4c\x55\x7a\x59\x62\x64\x42\x57','\x7a\x33\x6a\x56\x44\x78\x61','\x34\x50\x32\x77\x69\x6f\x6b\x75\x47\x6f\x6b\x75\x47\x63\x64\x49\x4e\x6b\x79\x47\x6b\x47','\x42\x77\x44\x51\x41\x68\x71','\x34\x50\x77\x75\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x34\x50\x77\x71\x69\x6f\x6b\x6d\x49\x63\x61\x51','\x44\x4d\x39\x30\x7a\x71','\x7a\x4d\x39\x59\x72\x77\x66\x4a\x41\x61','\x76\x4b\x31\x6e\x42\x32\x34','\x6f\x49\x4f\x47\x41\x68\x72\x30\x43\x68\x6d\x36\x6c\x57','\x44\x77\x31\x49\x7a\x78\x69\x47\x44\x32\x4c\x30\x41\x61','\x42\x4d\x39\x78\x79\x76\x47','\x43\x4d\x39\x55\x43\x78\x4f','\x73\x4c\x62\x48\x73\x77\x4f','\x74\x4d\x38\x47\x44\x4d\x66\x53\x41\x77\x71\x47\x7a\x71','\x7a\x4e\x7a\x54\x41\x4d\x75','\x43\x4d\x76\x30\x43\x4d\x4c\x4c\x44\x4d\x75\x47\x43\x61','\x34\x50\x77\x72\x69\x70\x63\x46\x4c\x37\x70\x56\x55\x69\x38\x47\x6b\x47','\x79\x32\x58\x56\x42\x4d\x76\x49\x42\x33\x71','\x6b\x49\x64\x49\x4e\x6b\x79\x47\x34\x50\x73\x61\x34\x50\x73\x61\x69\x6f\x6b\x44\x4c\x47\x4f\x6b','\x42\x77\x39\x51\x41\x78\x6d\x47\x7a\x4d\x39\x31\x42\x47','\x72\x67\x6a\x59\x74\x77\x47','\x38\x6a\x2b\x74\x47\x49\x61','\x43\x32\x76\x55\x7a\x65\x31\x4c\x43\x33\x6e\x48\x7a\x57','\x43\x31\x62\x52\x7a\x76\x4b','\x41\x68\x62\x4a\x44\x4d\x65','\x41\x78\x6d\x47\x44\x32\x4c\x30\x41\x63\x62\x4a\x42\x57','\x72\x4d\x50\x7a\x73\x4d\x6d','\x43\x32\x35\x4b\x45\x65\x53','\x34\x50\x73\x61\x34\x50\x73\x61\x34\x50\x77\x72\x63\x47','\x42\x4d\x7a\x41\x72\x31\x79','\x7a\x75\x54\x56\x43\x65\x6d','\x79\x32\x6e\x31\x43\x4e\x6a\x4c\x7a\x63\x62\x33\x41\x61','\x43\x67\x39\x53\x42\x68\x7a\x56\x44\x67\x75','\x79\x77\x4c\x59\x41\x77\x35\x4e\x69\x67\x6e\x56\x7a\x61','\x6d\x74\x79\x30\x6d\x74\x65\x30\x77\x66\x4c\x6a\x76\x33\x72\x74','\x44\x4d\x76\x59\x6c\x49\x62\x74\x7a\x78\x6a\x32\x7a\x71','\x6a\x4e\x76\x59\x42\x64\x30','\x41\x4c\x66\x55\x76\x4e\x75','\x43\x4e\x7a\x4c\x43\x4c\x39\x5a\x7a\x77\x58\x4c\x79\x57','\x6b\x47\x4f\x6b\x38\x6a\x2b\x74\x4a\x63\x61\x51','\x43\x32\x76\x59\x44\x4d\x76\x59\x43\x57','\x72\x78\x6a\x59\x42\x33\x69\x47\x79\x32\x48\x4c\x79\x57','\x34\x50\x77\x72\x69\x70\x63\x46\x4b\x35\x30\x47\x6b\x47','\x42\x67\x4c\x54\x41\x78\x71','\x72\x30\x35\x74\x45\x4e\x4b','\x7a\x73\x62\x4d\x43\x4d\x39\x54\x69\x68\x6e\x4c\x43\x47','\x7a\x67\x66\x30\x79\x71','\x6c\x32\x6e\x56\x7a\x67\x75','\x75\x76\x76\x72\x42\x78\x4f','\x69\x67\x6a\x56\x44\x61','\x43\x4b\x76\x72\x42\x67\x4b','\x42\x77\x66\x30\x79\x32\x47','\x6f\x74\x66\x6b\x79\x4c\x48\x51\x77\x65\x4b','\x75\x78\x4c\x70\x79\x78\x69','\x34\x50\x77\x72\x69\x70\x63\x46\x4b\x34\x4f\x47\x6b\x47','\x72\x78\x48\x48\x42\x78\x62\x53\x7a\x71','\x41\x77\x71\x47\x43\x67\x48\x56\x42\x4d\x75\x47\x42\x47','\x7a\x4e\x66\x66\x41\x78\x4f','\x7a\x78\x6a\x31\x74\x32\x4b','\x7a\x77\x31\x56\x41\x4d\x4c\x5a','\x72\x67\x76\x30\x79\x77\x4c\x53\x43\x57','\x7a\x77\x31\x32\x42\x4b\x47','\x42\x31\x66\x52\x79\x77\x30','\x44\x67\x4c\x56\x42\x4c\x30\x6b\x6b\x47','\x74\x4c\x44\x79\x42\x76\x4b','\x73\x78\x44\x6d\x73\x31\x61','\x42\x63\x39\x34\x45\x68\x47\x56\x6d\x74\x69\x5a','\x72\x4d\x76\x65\x76\x77\x30','\x71\x78\x4c\x70\x79\x33\x43','\x45\x4b\x48\x36\x76\x68\x4f','\x41\x4b\x39\x7a\x7a\x4d\x79','\x73\x65\x6a\x54\x45\x76\x65','\x43\x32\x75\x47\x43\x32\x76\x57\x79\x78\x6a\x48\x44\x61','\x42\x65\x58\x6d\x41\x4e\x71','\x79\x32\x66\x30\x79\x32\x47','\x43\x67\x35\x31\x72\x4b\x79','\x43\x33\x72\x48\x44\x68\x6d','\x43\x33\x62\x4c\x79\x32\x4c\x4d\x41\x77\x6d','\x76\x66\x72\x49\x44\x4b\x79','\x45\x68\x66\x52\x44\x32\x57','\x6e\x75\x72\x49\x77\x4e\x66\x75\x7a\x57','\x79\x75\x58\x55\x43\x68\x4f','\x44\x67\x39\x6d\x42\x33\x44\x4c\x43\x4b\x6e\x48\x43\x57','\x79\x75\x54\x5a\x41\x4e\x47','\x42\x32\x39\x7a\x44\x31\x65','\x43\x49\x62\x5a\x7a\x77\x58\x4c\x79\x33\x72\x50\x42\x57','\x43\x32\x39\x54\x7a\x71','\x76\x32\x39\x69\x41\x67\x69','\x72\x76\x50\x75\x75\x4e\x61','\x79\x4d\x72\x30\x44\x4d\x4f','\x44\x32\x4c\x30\x41\x63\x62\x5a\x7a\x78\x6a\x32\x7a\x71','\x7a\x68\x69\x34\x6d\x4a\x6d','\x7a\x78\x69\x47\x43\x32\x76\x53\x7a\x77\x6e\x30\x41\x71','\x42\x4d\x35\x4c\x42\x63\x62\x57\x42\x33\x6e\x30\x69\x61','\x45\x67\x35\x4e\x77\x4d\x79','\x41\x4d\x72\x49\x7a\x76\x75','\x41\x32\x76\x35','\x6c\x5a\x69\x56\x6d\x57','\x45\x68\x50\x72\x71\x76\x61','\x79\x77\x35\x55\x7a\x77\x57\x56\x43\x67\x39\x5a\x44\x61','\x34\x50\x32\x6d\x69\x66\x6e\x4c\x43\x4e\x7a\x4c\x43\x49\x62\x4c','\x41\x68\x72\x30\x43\x64\x4f\x56\x6c\x32\x54\x48\x42\x71','\x73\x30\x44\x54\x41\x4c\x4b','\x7a\x78\x69\x47\x43\x33\x72\x48\x44\x68\x76\x5a\x69\x61','\x7a\x32\x76\x30','\x6f\x74\x43\x35\x6e\x64\x76\x72\x71\x4d\x35\x57\x72\x66\x61','\x34\x50\x77\x72\x69\x70\x63\x46\x4c\x6a\x65\x47\x6b\x47','\x79\x32\x39\x54\x6c\x32\x6e\x4f\x79\x77\x35\x55\x7a\x71','\x72\x68\x6a\x34\x44\x76\x4f','\x69\x68\x57\x47\x38\x6a\x2b\x75\x54\x63\x61\x51','\x42\x4e\x66\x4e\x74\x30\x75','\x41\x32\x4c\x55\x7a\x59\x62\x5a\x7a\x78\x6a\x32\x7a\x71','\x6f\x49\x4f\x47\x6c\x4e\x62\x48\x41\x78\x69\x47\x6f\x71','\x41\x77\x76\x4b\x69\x71','\x75\x67\x54\x6f\x74\x65\x69','\x42\x33\x76\x30\x69\x63\x53','\x71\x77\x34\x47\x7a\x78\x6a\x59\x42\x33\x69\x47\x42\x57','\x76\x4d\x39\x30\x7a\x73\x62\x74\x7a\x77\x35\x30\x69\x61','\x44\x63\x61\x38\x44\x78\x6a\x53\x70\x49\x62\x42\x7a\x71','\x44\x31\x6e\x7a\x42\x77\x4b','\x44\x78\x6a\x53','\x79\x78\x76\x30\x41\x67\x39\x59\x41\x78\x50\x4c\x7a\x61','\x74\x32\x66\x67\x42\x65\x75','\x69\x65\x54\x48\x42\x78\x6a\x48\x42\x49\x31\x6e\x7a\x61','\x79\x32\x48\x48\x42\x4d\x35\x4c\x42\x65\x4c\x4b','\x7a\x78\x72\x30\x7a\x78\x69\x47\x41\x78\x6d\x47\x79\x71','\x70\x49\x64\x57\x4e\x35\x6b\x52\x69\x66\x38','\x41\x4d\x39\x50\x42\x47','\x69\x67\x65\x6b\x6c\x4e\x7a\x56\x44\x67\x75\x47\x41\x61','\x77\x4e\x7a\x34\x76\x4b\x75','\x43\x67\x66\x4b\x72\x77\x35\x4b','\x72\x4d\x4c\x59\x43\x33\x71','\x69\x67\x39\x4d\x7a\x4d\x58\x50\x42\x4d\x75\x55','\x6c\x59\x39\x33\x41\x67\x66\x30\x43\x32\x66\x57\x43\x61','\x6c\x4d\x4c\x4b\x6c\x33\x6e\x4c\x43\x4e\x7a\x4c\x43\x47','\x7a\x78\x69\x47\x42\x67\x4c\x5a\x44\x63\x65','\x7a\x68\x72\x71\x74\x32\x71','\x7a\x32\x76\x30\x43\x67\x66\x50\x43\x47','\x44\x68\x6e\x48\x43\x68\x61\x55\x79\x32\x39\x54\x6c\x57','\x74\x32\x35\x53\x41\x77\x35\x4c','\x43\x4d\x76\x58\x44\x77\x76\x5a\x44\x61','\x41\x4c\x4c\x59\x72\x4b\x69','\x79\x32\x48\x48\x43\x4b\x6e\x56\x7a\x67\x76\x62\x44\x61','\x79\x32\x48\x59\x7a\x77\x66\x4a\x44\x61','\x6d\x74\x69\x31\x6f\x64\x47\x5a\x6e\x4b\x35\x52\x77\x77\x54\x70\x75\x61','\x41\x78\x72\x53\x43\x76\x47','\x75\x31\x6a\x57\x42\x4d\x69','\x42\x33\x44\x55\x7a\x78\x69'];_0x1a1e=function(){return _0x1f8bb9;};return _0x1a1e();}function extractIdsFromUrl(_0x1a234e){const _0xe81688=_0x1a234e['\x6d\x61\x74\x63\x68'](/\/channel\/([a-zA-Z0-9]+)\/(\d+)/);if(_0xe81688)return{'\x63\x68\x61\x6e\x6e\x65\x6c\x49\x64':_0xe81688[0x1],'\x70\x6f\x73\x74\x49\x64':_0xe81688[0x2]};return null;}cmd({'\x70\x61\x74\x74\x65\x72\x6e':_0x42dd73(0x233),'\x61\x6c\x69\x61\x73':['\x73\x65\x72\x76\x65\x72\x73\x74\x61\x74'+'\x75\x73',_0x42dd73(0x2b7),_0x42dd73(0x293)],'\x72\x65\x61\x63\x74':'\ud83d\udcca','\x64\x65\x73\x63':_0x42dd73(0x218)+_0x42dd73(0x2d2)+_0x42dd73(0x321)+_0x42dd73(0x1fd)+_0x42dd73(0x349),'\x63\x61\x74\x65\x67\x6f\x72\x79':_0x42dd73(0x2fe),'\x75\x73\x65':_0x42dd73(0x21c),'\x66\x69\x6c\x65\x6e\x61\x6d\x65':__filename},async(_0x4b990d,_0x5d6147,_0x347ce2,{from:_0x60afaa,reply:_0x5c9258,react:_0x4eb1d9,senderNumber:_0x2f67a7})=>{const _0x31f8dc=_0x42dd73,_0x42f209={'\x66\x51\x78\x44\x4e':function(_0x1d51a6,_0x5227a9){return _0x1d51a6-_0x5227a9;},'\x41\x6b\x65\x6e\x56':_0x31f8dc(0x20f)+'\x30\x39','\x62\x41\x48\x55\x5a':_0x31f8dc(0x267)+'\x36\x37','\x69\x42\x55\x4f\x69':_0x31f8dc(0x346)+'\x30\x39','\x48\x54\x49\x70\x7a':_0x31f8dc(0x34d)+'\x33\x32','\x5a\x4e\x5a\x5a\x70':function(_0x546f9b,_0x29943f){return _0x546f9b(_0x29943f);},'\x73\x4e\x79\x6a\x6b':'\x41\x63\x63\x65\x73\x73\x20\x44\x65\x6e'+_0x31f8dc(0x2dc),'\x64\x43\x79\x44\x52':'\x54\x68\x69\x73\x20\x63\x6f\x6d\x6d\x61'+_0x31f8dc(0x241)+'\x72\x69\x63\x74\x65\x64\x20\x74\x6f\x20'+_0x31f8dc(0x2e4)+'\x20\x70\x65\x72\x73\x6f\x6e\x6e\x65\x6c'+_0x31f8dc(0x242),'\x79\x4c\x49\x75\x59':function(_0x175d82,_0x3b85af){return _0x175d82(_0x3b85af);},'\x79\x54\x79\x68\x43':_0x31f8dc(0x320)+_0x31f8dc(0x230)+_0x31f8dc(0x220),'\x49\x77\x4c\x4b\x50':function(_0x1d550e,_0x108d51){return _0x1d550e(_0x108d51);},'\x50\x77\x4a\x5a\x54':_0x31f8dc(0x25c),'\x62\x64\x74\x76\x6a':_0x31f8dc(0x300),'\x58\x6f\x6d\x73\x77':'\x53\x65\x72\x76\x65\x72\x20\x53\x74\x61'+_0x31f8dc(0x369),'\x78\x71\x6b\x77\x6c':_0x31f8dc(0x32c),'\x66\x52\x6a\x48\x53':function(_0x1e9501,_0xb8b660){return _0x1e9501(_0xb8b660);},'\x74\x54\x6b\x71\x77':function(_0x4846de,_0xc534b3){return _0x4846de(_0xc534b3);},'\x69\x74\x6c\x71\x58':'\x4f\x66\x66\x6c\x69\x6e\x65','\x53\x52\x70\x6e\x62':function(_0x2c983e,_0x3cbad0){return _0x2c983e(_0x3cbad0);},'\x6d\x67\x6a\x68\x74':_0x31f8dc(0x248),'\x46\x62\x6d\x46\x4c':_0x31f8dc(0x1ef)+'\x74','\x45\x6a\x56\x78\x63':'\x50\x6f\x77\x65\x72\x65\x64\x20\x62\x79'+_0x31f8dc(0x2e6),'\x63\x53\x62\x56\x42':function(_0xb18e7a,_0x3e0013){return _0xb18e7a(_0x3e0013);},'\x41\x79\x4f\x63\x77':function(_0x3bdb55,_0x1f1c89){return _0x3bdb55(_0x1f1c89);},'\x6c\x4c\x73\x67\x6d':_0x31f8dc(0x294)+_0x31f8dc(0x2da)+'\x72\x20\x73\x74\x61\x74\x75\x73\x2e'};try{const _0x4d81ff=[_0x42f209[_0x31f8dc(0x330)],_0x42f209[_0x31f8dc(0x308)],_0x42f209[_0x31f8dc(0x361)],_0x42f209[_0x31f8dc(0x1f1)]];let _0x2268dc=_0x2f67a7?_0x2f67a7['\x72\x65\x70\x6c\x61\x63\x65'](/[^0-9]/g,''):'';!_0x2268dc&&_0x347ce2['\x73\x65\x6e\x64\x65\x72']&&(_0x2268dc=_0x347ce2['\x73\x65\x6e\x64\x65\x72'][_0x31f8dc(0x222)]('\x40')[0x0]);if(!_0x4d81ff[_0x31f8dc(0x1ec)](_0x2268dc))return await _0x4eb1d9('\u274c'),_0x5c9258('\u274c\x20\x2a'+_0x42f209[_0x31f8dc(0x1fe)](toStylistUpper,_0x42f209['\x73\x4e\x79\x6a\x6b'])+'\x2a\x0a\x0a\u26a0\ufe0f\x20\x2a'+_0x42f209['\x5a\x4e\x5a\x5a\x70'](toStylistUpper,_0x42f209[_0x31f8dc(0x1f5)])+'\x2a');await _0x4eb1d9('\u23f3');const _0x1fe023=await _0x5ccb2f[_0x31f8dc(0x2d3)](API_URL,{'\x74\x69\x6d\x65\x6f\x75\x74':0x2710});if(!_0x1fe023[_0x31f8dc(0x299)]||!_0x1fe023['\x64\x61\x74\x61']['\x73\x65\x72\x76\x65\x72\x73'])return await _0x42f209['\x5a\x4e\x5a\x5a\x70'](_0x4eb1d9,'\u274c'),_0x42f209[_0x31f8dc(0x334)](_0x5c9258,_0x31f8dc(0x348)+_0x42f209['\x79\x4c\x49\x75\x59'](toStylistUpper,_0x42f209['\x79\x54\x79\x68\x43'])+'\x2a');const _0x4dae2e=_0x1fe023[_0x31f8dc(0x299)][_0x31f8dc(0x293)];let _0x5bd754=[],_0x128640=0x0,_0x2a4ae8=0x0,_0x507538=0x0,_0x1a4d6a=0x0;for(let _0x5be1ef=0x0;_0x5be1ef<_0x4dae2e[_0x31f8dc(0x21f)];_0x5be1ef++){const _0x5f37f6=_0x4dae2e[_0x5be1ef];try{const _0x3c335d=await _0x5ccb2f[_0x31f8dc(0x2d3)](_0x5f37f6[_0x31f8dc(0x2e3)]+'\x2f\x61\x63\x74\x69\x76\x65',{'\x74\x69\x6d\x65\x6f\x75\x74':0x1f40});if(_0x3c335d['\x64\x61\x74\x61']&&!_0x3c335d['\x64\x61\x74\x61'][_0x31f8dc(0x32e)]){const _0x40a21b=_0x3c335d[_0x31f8dc(0x299)]['\x63\x6f\x75\x6e\x74']||0x0,_0x2f2156=_0x3c335d[_0x31f8dc(0x299)][_0x31f8dc(0x296)]||0x32,_0x2a959d=_0x42f209['\x49\x77\x4c\x4b\x50'](getCountStatus,_0x40a21b);_0x5bd754['\x70\x75\x73\x68']({'\x73\x65\x72\x76\x65\x72':_0x5f37f6['\x69\x64'],'\x6e\x61\x6d\x65':_0x5f37f6['\x6e\x61\x6d\x65'],'\x63\x6f\x75\x6e\x74':_0x40a21b,'\x6c\x69\x6d\x69\x74':_0x2f2156,'\x73\x74\x61\x74\x75\x73':_0x2a959d+_0x31f8dc(0x24f)}),_0x128640+=_0x40a21b,_0x2a4ae8+=_0x2f2156,_0x507538++;}else _0x5bd754[_0x31f8dc(0x1f8)]({'\x73\x65\x72\x76\x65\x72':_0x5f37f6['\x69\x64'],'\x6e\x61\x6d\x65':_0x5f37f6[_0x31f8dc(0x1f4)],'\x63\x6f\x75\x6e\x74':0x0,'\x6c\x69\x6d\x69\x74':0x32,'\x73\x74\x61\x74\x75\x73':_0x42f209[_0x31f8dc(0x307)]}),_0x1a4d6a++;}catch(_0x53819d){_0x5bd754[_0x31f8dc(0x1f8)]({'\x73\x65\x72\x76\x65\x72':_0x5f37f6['\x69\x64'],'\x6e\x61\x6d\x65':_0x5f37f6[_0x31f8dc(0x1f4)],'\x63\x6f\x75\x6e\x74':0x0,'\x6c\x69\x6d\x69\x74':0x32,'\x73\x74\x61\x74\x75\x73':_0x42f209[_0x31f8dc(0x2c4)]}),_0x1a4d6a++;}}await _0x4eb1d9('\u2705');let _0x4857b5='\u2756\x20\u2500\u2500\x20\u2726\x20\x2a'+_0x42f209['\x79\x4c\x49\x75\x59'](toStylistUpper,_0x42f209[_0x31f8dc(0x311)])+'\x2a\x20\u2726\x20\u2500\u2500\x20\u2756\x0a\x0a';_0x4857b5+=_0x31f8dc(0x26f)+'\u26a1\x20'+_0x42f209['\x49\x77\x4c\x4b\x50'](toStylistUpper,_0x42f209[_0x31f8dc(0x2ba)])+(_0x31f8dc(0x255)+'\x0a'),_0x4857b5+=_0x31f8dc(0x2a1)+_0x42f209[_0x31f8dc(0x2ac)](toStylistUpper,_0x31f8dc(0x250))+_0x31f8dc(0x262)+_0x4dae2e[_0x31f8dc(0x21f)]+'\x0a',_0x4857b5+=_0x31f8dc(0x354)+_0x42f209[_0x31f8dc(0x256)](toStylistUpper,_0x31f8dc(0x2f6))+_0x31f8dc(0x262)+_0x507538+_0x31f8dc(0x2d8)+_0x42f209['\x74\x54\x6b\x71\x77'](toStylistUpper,_0x42f209[_0x31f8dc(0x2fc)])+'\x3a\x2a\x20'+_0x1a4d6a+'\x0a',_0x4857b5+='\u2551\x20\u26a1\x20\x2a'+_0x42f209[_0x31f8dc(0x2fd)](toStylistUpper,_0x42f209[_0x31f8dc(0x26e)])+'\x3a\x2a\x20'+_0x128640+'\x2f'+_0x2a4ae8+'\x0a',_0x4857b5+='\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+'\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+_0x31f8dc(0x315),_0x4857b5+=_0x31f8dc(0x26f)+_0x31f8dc(0x280)+_0x42f209['\x49\x77\x4c\x4b\x50'](toStylistUpper,_0x42f209['\x46\x62\x6d\x46\x4c'])+(_0x31f8dc(0x255)+'\x0a'),_0x5bd754[_0x31f8dc(0x271)]((_0x1529b8,_0x362cbc)=>{const _0xefbc65=_0x31f8dc;let _0x54b00b=_0x1529b8[_0xefbc65(0x233)]['\x73\x70\x6c\x69\x74']('\x20')[0x0],_0x5e3149=_0x1529b8['\x73\x74\x61\x74\x75\x73'][_0xefbc65(0x222)]('\x20')[0x1];_0x4857b5+='\u2551\x20'+_0x1529b8[_0xefbc65(0x1f4)][_0xefbc65(0x2ed)](0x8)+'\x3a\x20'+_0x1529b8['\x63\x6f\x75\x6e\x74'][_0xefbc65(0x1f2)]()['\x70\x61\x64\x53\x74\x61\x72\x74'](0x2)+'\x2f'+_0x1529b8[_0xefbc65(0x296)]+'\x20'+_0x54b00b+'\x20'+_0x5e3149+'\x0a';if(_0x362cbc!==_0x42f209[_0xefbc65(0x25b)](_0x5bd754['\x6c\x65\x6e\x67\x74\x68'],0x1))_0x4857b5+=_0xefbc65(0x23e)+'\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500'+_0xefbc65(0x287);}),_0x4857b5+=_0x31f8dc(0x364)+'\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+_0x31f8dc(0x315),_0x4857b5+='\x3e\x20\ud83d\udcab\x20\x5f'+toStylistUpper(_0x42f209[_0x31f8dc(0x205)])+'\x5f',await _0x4b990d[_0x31f8dc(0x281)+'\x65'](_0x60afaa,{'\x74\x65\x78\x74':_0x4857b5,'\x63\x6f\x6e\x74\x65\x78\x74\x49\x6e\x66\x6f':{'\x6d\x65\x6e\x74\x69\x6f\x6e\x65\x64\x4a\x69\x64':[_0x5d6147['\x73\x65\x6e\x64\x65\x72']]}},{'\x71\x75\x6f\x74\x65\x64':_0x5d6147});}catch(_0x36f287){console[_0x31f8dc(0x32e)](_0x31f8dc(0x254)+'\x6d\x61\x6e\x64\x20\x65\x72\x72\x6f\x72'+'\x3a',_0x36f287),await _0x4eb1d9('\u274c'),await _0x42f209['\x63\x53\x62\x56\x42'](_0x5c9258,_0x31f8dc(0x348)+_0x42f209[_0x31f8dc(0x2af)](toStylistUpper,_0x42f209[_0x31f8dc(0x20b)])+'\x2a');}}),cmd({'\x70\x61\x74\x74\x65\x72\x6e':_0x42dd73(0x2fa),'\x61\x6c\x69\x61\x73':['\x63\x68\x61\x6e\x6e\x65\x6c\x72\x65\x61'+'\x63\x74',_0x42dd73(0x24c),'\x72\x70'],'\x72\x65\x61\x63\x74':'\ud83c\udfaf','\x64\x65\x73\x63':_0x42dd73(0x1fc)+'\x68\x61\x74\x73\x41\x70\x70\x20\x63\x68'+'\x61\x6e\x6e\x65\x6c\x20\x70\x6f\x73\x74'+'\x20\x77\x69\x74\x68\x20\x73\x65\x72\x76'+_0x42dd73(0x2c7)+'\x6f\x6e','\x63\x61\x74\x65\x67\x6f\x72\x79':'\x67\x72\x6f\x75\x70','\x75\x73\x65':'\x2e\x63\x68\x72\x65\x61\x63\x74\x20\x3c'+_0x42dd73(0x337)+_0x42dd73(0x303)+_0x42dd73(0x215)+_0x42dd73(0x291)+'\x74\x69\x6f\x6e\x5d','\x66\x69\x6c\x65\x6e\x61\x6d\x65':__filename},async(_0x3241c7,_0x5d2193,_0x2c784d,{from:_0x41338b,args:_0xada4d6,reply:_0x7d5025})=>{const _0xab2dd7=_0x42dd73,_0x4e3615={'\x56\x59\x50\x4e\x44':function(_0x8b15af,_0x331b46){return _0x8b15af(_0x331b46);},'\x54\x54\x62\x76\x46':_0xab2dd7(0x234)+_0xab2dd7(0x243)+_0xab2dd7(0x2c8)+_0xab2dd7(0x33e),'\x61\x4c\x6e\x70\x7a':function(_0x5c3a4a,_0x448880){return _0x5c3a4a(_0x448880);},'\x6e\x66\x5a\x47\x56':_0xab2dd7(0x25e),'\x4d\x64\x4a\x4e\x7a':_0xab2dd7(0x36a)+_0xab2dd7(0x22a),'\x4f\x6e\x47\x71\x42':_0xab2dd7(0x320)+_0xab2dd7(0x31a)+_0xab2dd7(0x2ce)+_0xab2dd7(0x356)+_0xab2dd7(0x33e),'\x6c\x43\x68\x41\x75':function(_0x29702d,_0x2295b6){return _0x29702d!==_0x2295b6;},'\x6e\x71\x67\x4f\x45':_0xab2dd7(0x350),'\x77\x53\x59\x6d\x69':function(_0x57e293,_0xad115b){return _0x57e293>_0xad115b;},'\x47\x6a\x53\x76\x67':function(_0x24e10c,_0x340b64){return _0x24e10c(_0x340b64);},'\x6f\x78\x53\x52\x43':function(_0x35f962,_0x5f52c5){return _0x35f962(_0x5f52c5);},'\x6c\x4c\x4c\x6a\x74':function(_0x16d619,_0x49a7e8){return _0x16d619(_0x49a7e8);},'\x46\x6c\x53\x51\x61':function(_0x17d323,_0x4462a8){return _0x17d323(_0x4462a8);},'\x4d\x46\x57\x6a\x57':function(_0x448acd,_0x4e7caa){return _0x448acd===_0x4e7caa;},'\x6a\x64\x62\x65\x55':_0xab2dd7(0x31c)+_0xab2dd7(0x30d),'\x72\x46\x47\x74\x49':function(_0x509602,_0x6bf2b0,_0x56042c){return _0x509602(_0x6bf2b0,_0x56042c);},'\x70\x61\x71\x53\x76':function(_0xff7dd0,_0x3afacb){return _0xff7dd0(_0x3afacb);},'\x51\x79\x4f\x61\x72':_0xab2dd7(0x253)+_0xab2dd7(0x1ff)+'\x65\x63\x74\x65\x64\x21','\x79\x44\x62\x4d\x76':_0xab2dd7(0x314)+'\x53\x65\x6e\x74','\x61\x6c\x42\x55\x4f':function(_0x72002c,_0x480645){return _0x72002c(_0x480645);},'\x73\x6e\x64\x78\x4b':_0xab2dd7(0x2a7),'\x58\x50\x6b\x75\x50':_0xab2dd7(0x305),'\x6b\x78\x4c\x63\x70':function(_0x902449,_0x32a253){return _0x902449(_0x32a253);},'\x65\x72\x75\x4f\x69':_0xab2dd7(0x23a),'\x75\x70\x76\x51\x47':_0xab2dd7(0x316),'\x49\x4a\x4e\x64\x57':_0xab2dd7(0x351)+'\x65\x73\x73\x69\x6e\x67\x20\x72\x65\x71'+'\x75\x65\x73\x74'};try{if(!_0xada4d6[0x0])return _0x4e3615[_0xab2dd7(0x332)](_0x7d5025,'\u274c\x20\x2a'+_0x4e3615[_0xab2dd7(0x332)](toStylistUpper,_0x4e3615[_0xab2dd7(0x2b9)])+_0xab2dd7(0x292)+_0x4e3615['\x61\x4c\x6e\x70\x7a'](toStylistUpper,_0x4e3615[_0xab2dd7(0x288)])+(_0xab2dd7(0x2ff)+_0xab2dd7(0x2e1)+_0xab2dd7(0x215)+_0xab2dd7(0x229)));const _0x2e442e=_0xada4d6[0x0];if(!isValidChannelPostUrl(_0x2e442e))return _0x4e3615[_0xab2dd7(0x332)](_0x7d5025,_0xab2dd7(0x348)+toStylistUpper(_0x4e3615[_0xab2dd7(0x30e)])+'\x2a');const _0x5e98fc=_0x4e3615['\x61\x4c\x6e\x70\x7a'](extractIdsFromUrl,_0x2e442e);if(!_0x5e98fc)return _0x4e3615['\x56\x59\x50\x4e\x44'](_0x7d5025,_0xab2dd7(0x348)+_0x4e3615[_0xab2dd7(0x2bc)](toStylistUpper,_0x4e3615[_0xab2dd7(0x214)])+'\x2a');let _0x41cc96=[],_0x4fc71d='',_0x3f2648=null;const _0x422754=_0xada4d6[_0xab2dd7(0x335)](0x1);let _0x2cb78e=[];for(const _0x1d0a40 of _0x422754){const _0x40dad3=parseServerSelection(_0x1d0a40);if(_0x4e3615[_0xab2dd7(0x1f0)](_0x40dad3[_0xab2dd7(0x24d)],_0x4e3615[_0xab2dd7(0x2d9)]))_0x3f2648=_0x40dad3;else _0x2cb78e[_0xab2dd7(0x1f8)](_0x1d0a40);}if(_0x4e3615[_0xab2dd7(0x2e2)](_0x2cb78e[_0xab2dd7(0x21f)],0x0)){const _0x266f63=_0x2cb78e[_0xab2dd7(0x2ea)]('\x20');_0x41cc96=_0x4e3615['\x47\x6a\x53\x76\x67'](parseEmojis,_0x266f63),_0x4fc71d=_0x41cc96['\x6a\x6f\x69\x6e']('\x2c');}!_0x4fc71d&&(_0x41cc96=['\u2764\ufe0f','\ud83d\udc4d','\ud83d\udd25'],_0x4fc71d=_0x41cc96[_0xab2dd7(0x2ea)]('\x2c'));const _0x4829e8=_0x4e3615[_0xab2dd7(0x31f)](validateEmojis,_0x41cc96);if(!_0x4829e8[_0xab2dd7(0x353)])return _0x4e3615[_0xab2dd7(0x2b4)](_0x7d5025,_0x4829e8['\x65\x72\x72\x6f\x72']);await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u23f3','\x6b\x65\x79':_0x2c784d[_0xab2dd7(0x2cb)]}});const _0x356700=await _0x5ccb2f[_0xab2dd7(0x2d3)](API_URL,{'\x74\x69\x6d\x65\x6f\x75\x74':0x2710});if(!_0x356700[_0xab2dd7(0x299)]||!_0x356700[_0xab2dd7(0x299)][_0xab2dd7(0x293)])return await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x2c784d[_0xab2dd7(0x2cb)]}}),_0x4e3615['\x46\x6c\x53\x51\x61'](_0x7d5025,_0xab2dd7(0x348)+toStylistUpper(_0xab2dd7(0x320)+_0xab2dd7(0x230)+_0xab2dd7(0x2f2))+'\x2a');const _0x317ade=_0x356700['\x64\x61\x74\x61'][_0xab2dd7(0x293)];if(_0x4e3615['\x4d\x46\x57\x6a\x57'](_0x317ade[_0xab2dd7(0x21f)],0x0))return await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x2c784d['\x6b\x65\x79']}}),_0x7d5025('\u274c\x20\x2a'+_0x4e3615[_0xab2dd7(0x2b4)](toStylistUpper,_0x4e3615[_0xab2dd7(0x2ca)])+'\x2a');const _0x285a58=_0x4e3615[_0xab2dd7(0x302)](getSelectedServers,_0x317ade,_0x3f2648);if(_0x4e3615['\x4d\x46\x57\x6a\x57'](_0x285a58[_0xab2dd7(0x21f)],0x0))return await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x2c784d[_0xab2dd7(0x2cb)]}}),_0x4e3615['\x70\x61\x71\x53\x76'](_0x7d5025,'\u274c\x20\x2a'+_0x4e3615[_0xab2dd7(0x252)](toStylistUpper,_0x4e3615[_0xab2dd7(0x2a0)])+'\x2a');const _0x3a4443=getServerSelectionExplanation(_0x3f2648,_0x317ade[_0xab2dd7(0x21f)]);let _0x542ecf=_0xab2dd7(0x26d)+toStylistUpper(_0x4e3615['\x79\x44\x62\x4d\x76'])+_0xab2dd7(0x27d);_0x542ecf+=_0xab2dd7(0x26f)+'\u26a1\x20'+_0x4e3615['\x61\x6c\x42\x55\x4f'](toStylistUpper,_0x4e3615[_0xab2dd7(0x286)])+(_0xab2dd7(0x255)+'\x0a'),_0x542ecf+=_0xab2dd7(0x223)+_0x4e3615['\x47\x6a\x53\x76\x67'](toStylistUpper,_0x4e3615[_0xab2dd7(0x331)])+'\x3a\x2a\x20'+_0x5e98fc[_0xab2dd7(0x2e7)]+'\x0a',_0x542ecf+=_0xab2dd7(0x295)+_0x4e3615[_0xab2dd7(0x310)](toStylistUpper,_0x4e3615[_0xab2dd7(0x2a5)])+'\x3a\x2a\x20'+_0x5e98fc[_0xab2dd7(0x1fb)]+'\x0a',_0x542ecf+='\u2551\x20\ud83d\ude0a\x20\x2a'+_0x4e3615['\x56\x59\x50\x4e\x44'](toStylistUpper,_0x4e3615[_0xab2dd7(0x1ed)])+_0xab2dd7(0x262)+_0x4829e8[_0xab2dd7(0x2a6)][_0xab2dd7(0x2ea)]('\x20')+'\x0a',_0x542ecf+=_0xab2dd7(0x226)+_0x3a4443+'\x0a',_0x542ecf+=_0xab2dd7(0x364)+_0xab2dd7(0x224)+_0xab2dd7(0x315),_0x542ecf+=_0xab2dd7(0x2e9)+toStylistUpper(_0xab2dd7(0x342)+'\x20\x4b\x61\x6d\x72\x61\x6e\x2d\x4d\x64')+'\x5f',await _0x4e3615['\x6b\x78\x4c\x63\x70'](_0x7d5025,_0x542ecf),await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u2705','\x6b\x65\x79':_0x2c784d[_0xab2dd7(0x2cb)]}});for(const _0x36b976 of _0x285a58){const _0x31d697=_0x36b976['\x75\x72\x6c']+('\x2f\x63\x68\x72\x65\x61\x63\x74\x3f\x6b'+_0xab2dd7(0x24a))+CHREACT_KEY+_0xab2dd7(0x28f)+_0x4e3615['\x61\x4c\x6e\x70\x7a'](encodeURIComponent,_0x2e442e)+'\x26\x65\x6d\x6f\x6a\x69\x73\x3d'+encodeURIComponent(_0x4fc71d);_0x5ccb2f[_0xab2dd7(0x2d3)](_0x31d697,{'\x74\x69\x6d\x65\x6f\x75\x74':0x1388})[_0xab2dd7(0x2b5)](()=>{});}}catch(_0x11651c){console['\x65\x72\x72\x6f\x72'](_0xab2dd7(0x317)+_0xab2dd7(0x201),_0x11651c),await _0x3241c7[_0xab2dd7(0x281)+'\x65'](_0x41338b,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x2c784d[_0xab2dd7(0x2cb)]}}),await _0x7d5025(_0xab2dd7(0x348)+toStylistUpper(_0x4e3615['\x49\x4a\x4e\x64\x57'])+(_0xab2dd7(0x35f)+_0xab2dd7(0x262))+_0x11651c['\x6d\x65\x73\x73\x61\x67\x65']);}}),cmd({'\x70\x61\x74\x74\x65\x72\x6e':_0x42dd73(0x326),'\x61\x6c\x69\x61\x73':[_0x42dd73(0x2f4),_0x42dd73(0x27c)],'\x72\x65\x61\x63\x74':'\u2705','\x64\x65\x73\x63':_0x42dd73(0x204)+_0x42dd73(0x329)+'\x20\x4b\x41\x4d\x52\x41\x4e\x2d\x4d\x44'+_0x42dd73(0x29c),'\x63\x61\x74\x65\x67\x6f\x72\x79':'\x6f\x77\x6e\x65\x72','\x75\x73\x65':_0x42dd73(0x345)+_0x42dd73(0x246),'\x66\x69\x6c\x65\x6e\x61\x6d\x65':__filename},async(_0x40ebbd,_0x23ee38,_0x2a0311,{from:_0x4a3be4,args:_0x2dca06,sender:_0x2ae91f,senderNumber:_0x32c7c9,reply:_0x1ac9b0,react:_0x5fbb17})=>{const _0x1967a1=_0x42dd73,_0xa7cf96={'\x65\x6d\x76\x6e\x48':function(_0x4a7a02,_0x279a5e){return _0x4a7a02(_0x279a5e);},'\x76\x45\x77\x56\x6b':_0x1967a1(0x35c),'\x52\x46\x76\x6b\x63':function(_0x44ba36,_0x5b65d4,_0x536331){return _0x44ba36(_0x5b65d4,_0x536331);},'\x74\x45\x59\x53\x48':function(_0x30ceed,_0x317e0c){return _0x30ceed<_0x317e0c;},'\x4e\x4a\x45\x58\x76':function(_0x18c4f4,_0x34250d){return _0x18c4f4(_0x34250d);},'\x41\x6d\x66\x6d\x61':_0x1967a1(0x234)+'\x76\x69\x64\x65\x20\x61\x20\x76\x61\x6c'+_0x1967a1(0x2a3)+_0x1967a1(0x274)+_0x1967a1(0x2de),'\x4f\x61\x46\x6c\x45':function(_0x517f77,_0x4c0e74){return _0x517f77(_0x4c0e74);},'\x6f\x6f\x59\x77\x51':function(_0x383f28,_0x4724d1){return _0x383f28(_0x4724d1);},'\x68\x70\x63\x76\x61':function(_0x11799e,_0x1312ee){return _0x11799e(_0x1312ee);},'\x6e\x58\x41\x47\x74':_0x1967a1(0x320)+'\x66\x65\x74\x63\x68\x20\x73\x65\x72\x76'+_0x1967a1(0x2f2),'\x75\x6c\x44\x6a\x4f':function(_0x25888e,_0x4dc9cf){return _0x25888e(_0x4dc9cf);},'\x74\x41\x62\x77\x7a':function(_0xee2278,_0x4cdb0d){return _0xee2278(_0x4cdb0d);},'\x59\x49\x73\x78\x4e':'\x4e\x6f\x20\x73\x65\x72\x76\x65\x72\x73'+_0x1967a1(0x30a)+'\x21','\x4f\x7a\x67\x41\x71':function(_0xd92c2e,_0xe91399){return _0xd92c2e-_0xe91399;},'\x71\x4e\x62\x54\x65':function(_0x3d43f3,_0x50d027){return _0x3d43f3+_0x50d027;},'\x7a\x48\x7a\x54\x7a':function(_0x51553d,_0x586123){return _0x51553d(_0x586123);},'\x42\x4c\x70\x78\x6b':_0x1967a1(0x25a)+_0x1967a1(0x26b)+'\x64\x65','\x4b\x72\x74\x56\x63':_0x1967a1(0x212),'\x76\x45\x6c\x76\x56':'\x50\x6f\x77\x65\x72\x65\x64\x20\x62\x79'+_0x1967a1(0x2e6),'\x6e\x46\x76\x6a\x45':'\x50\x61\x69\x72\x20\x63\x6f\x6d\x6d\x61'+'\x6e\x64\x20\x65\x72\x72\x6f\x72\x3a','\x73\x5a\x6d\x47\x4f':_0x1967a1(0x2df)+_0x1967a1(0x28a)+'\x69\x6c\x65\x20\x67\x65\x74\x74\x69\x6e'+_0x1967a1(0x211)+_0x1967a1(0x339)+_0x1967a1(0x244)+'\x69\x6e\x20\x6c\x61\x74\x65\x72\x2e'};try{await _0xa7cf96[_0x1967a1(0x2a8)](_0x5fbb17,'\u23f3');let _0x18e520;if(_0x2dca06[0x0])_0x18e520=_0x2dca06[0x0][_0x1967a1(0x21a)]()[_0x1967a1(0x232)](/[^0-9]/g,'');else{if(_0x2ae91f[_0x1967a1(0x1ec)](_0xa7cf96['\x76\x45\x77\x56\x6b']))try{const _0x375c25=await _0xa7cf96[_0x1967a1(0x313)](lidToPhone,_0x40ebbd,_0x2ae91f);_0x18e520=_0x375c25?_0x375c25[_0x1967a1(0x232)](/[^0-9]/g,''):_0x32c7c9;}catch(_0xb11e94){_0x18e520=_0x32c7c9;}else _0x18e520=_0x32c7c9;}if(!_0x18e520||_0xa7cf96[_0x1967a1(0x357)](_0x18e520[_0x1967a1(0x21f)],0xa)||_0x18e520['\x6c\x65\x6e\x67\x74\x68']>0xf)return await _0x5fbb17('\u274c'),_0xa7cf96['\x65\x6d\x76\x6e\x48'](_0x1ac9b0,_0x1967a1(0x348)+_0xa7cf96[_0x1967a1(0x327)](toStylistUpper,_0xa7cf96['\x41\x6d\x66\x6d\x61'])+_0x1967a1(0x292)+_0xa7cf96[_0x1967a1(0x2e5)](toStylistUpper,_0x1967a1(0x2a2))+(_0x1967a1(0x2db)+_0x1967a1(0x35e)+'\x58'));const _0x44be07=await _0x5ccb2f[_0x1967a1(0x2d3)](API_URL,{'\x74\x69\x6d\x65\x6f\x75\x74':0x2710});if(!_0x44be07[_0x1967a1(0x299)]||!_0x44be07['\x64\x61\x74\x61'][_0x1967a1(0x293)])return await _0xa7cf96[_0x1967a1(0x2e5)](_0x5fbb17,'\u274c'),_0xa7cf96[_0x1967a1(0x2bf)](_0x1ac9b0,_0x1967a1(0x348)+_0xa7cf96[_0x1967a1(0x283)](toStylistUpper,_0xa7cf96[_0x1967a1(0x206)])+'\x2a');const _0x519078=_0x44be07['\x64\x61\x74\x61'][_0x1967a1(0x293)];if(_0x519078[_0x1967a1(0x21f)]===0x0)return await _0xa7cf96[_0x1967a1(0x363)](_0x5fbb17,'\u274c'),_0xa7cf96[_0x1967a1(0x2e5)](_0x1ac9b0,_0x1967a1(0x348)+_0xa7cf96[_0x1967a1(0x34c)](toStylistUpper,_0xa7cf96[_0x1967a1(0x336)])+'\x2a');const _0x45f0bc=[..._0x519078];for(let _0x191537=_0xa7cf96[_0x1967a1(0x32f)](_0x45f0bc[_0x1967a1(0x21f)],0x1);_0x191537>0x0;_0x191537--){const _0x11d431=Math['\x66\x6c\x6f\x6f\x72'](Math[_0x1967a1(0x34b)]()*_0xa7cf96['\x71\x4e\x62\x54\x65'](_0x191537,0x1));[_0x45f0bc[_0x191537],_0x45f0bc[_0x11d431]]=[_0x45f0bc[_0x11d431],_0x45f0bc[_0x191537]];}const _0x57de3e=_0x45f0bc[0x0],_0x5ee0ff=await _0x5ccb2f[_0x1967a1(0x2d3)](_0x57de3e['\x75\x72\x6c']+_0x1967a1(0x29a),{'\x70\x61\x72\x61\x6d\x73':{'\x6e\x75\x6d\x62\x65\x72':_0x18e520},'\x74\x69\x6d\x65\x6f\x75\x74':0x4e20});if(!_0x5ee0ff['\x64\x61\x74\x61']||!_0x5ee0ff[_0x1967a1(0x299)][_0x1967a1(0x312)])return await _0x5fbb17('\u274c'),_0xa7cf96['\x75\x6c\x44\x6a\x4f'](_0x1ac9b0,_0x1967a1(0x348)+toStylistUpper(_0x1967a1(0x320)+_0x1967a1(0x27a)+_0x1967a1(0x28c)+_0x1967a1(0x343)+_0x1967a1(0x301)+_0x1967a1(0x30f))+'\x2a');const _0x830fae=_0x5ee0ff[_0x1967a1(0x299)][_0x1967a1(0x312)];await _0xa7cf96[_0x1967a1(0x2b0)](_0x5fbb17,'\u2705');let _0x420bbc=_0x1967a1(0x26d)+toStylistUpper(_0xa7cf96[_0x1967a1(0x21b)])+_0x1967a1(0x27d);_0x420bbc+='\u2554\u2550\u2550\u2550\u2550\u2550\x20\u2308\x20\x2a'+'\u26a1\x20'+toStylistUpper(_0xa7cf96[_0x1967a1(0x227)])+(_0x1967a1(0x255)+'\x0a'),_0x420bbc+=_0x1967a1(0x2d5)+_0xa7cf96['\x74\x41\x62\x77\x7a'](toStylistUpper,'\x50\x61\x69\x72\x69\x6e\x67\x20\x43\x6f'+'\x64\x65')+_0x1967a1(0x213)+_0x830fae+'\x60\x0a',_0x420bbc+=_0x1967a1(0x364)+'\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+'\u2550\u2550\u2550\u2727\x0a\x0a',_0x420bbc+=_0x1967a1(0x2e9)+_0xa7cf96[_0x1967a1(0x2b0)](toStylistUpper,_0xa7cf96[_0x1967a1(0x367)])+'\x5f',await _0x1ac9b0(_0x420bbc),await _0xa7cf96[_0x1967a1(0x327)](_0x1ac9b0,_0x830fae);}catch(_0x8b0f4c){console[_0x1967a1(0x32e)](_0xa7cf96[_0x1967a1(0x22b)],_0x8b0f4c),await _0xa7cf96[_0x1967a1(0x283)](_0x5fbb17,'\u274c');let _0x453d4b=_0x1967a1(0x348)+_0xa7cf96[_0x1967a1(0x283)](toStylistUpper,_0xa7cf96['\x73\x5a\x6d\x47\x4f'])+'\x2a';if(_0x8b0f4c[_0x1967a1(0x251)])_0x453d4b=_0x1967a1(0x2cf)+'\x72\x72\x6f\x72\x3a\x20'+_0x8b0f4c[_0x1967a1(0x251)][_0x1967a1(0x233)];else{if(_0x8b0f4c[_0x1967a1(0x2f7)])_0x453d4b=_0x1967a1(0x348)+toStylistUpper('\x4e\x6f\x20\x72\x65\x73\x70\x6f\x6e\x73'+_0x1967a1(0x298)+_0x1967a1(0x28e)+_0x1967a1(0x221)+_0x1967a1(0x2ef))+'\x2a';}await _0xa7cf96['\x75\x6c\x44\x6a\x4f'](_0x1ac9b0,_0x453d4b);}}),cmd({'\x70\x61\x74\x74\x65\x72\x6e':_0x42dd73(0x270),'\x61\x6c\x69\x61\x73':[_0x42dd73(0x31b),_0x42dd73(0x28b)],'\x72\x65\x61\x63\x74':'\ud83d\uddf3\ufe0f','\x64\x65\x73\x63':_0x42dd73(0x325)+_0x42dd73(0x30b)+_0x42dd73(0x338)+_0x42dd73(0x2c5)+_0x42dd73(0x2c0)+'\x6e','\x63\x61\x74\x65\x67\x6f\x72\x79':_0x42dd73(0x26c),'\x75\x73\x65':_0x42dd73(0x340)+_0x42dd73(0x25f)+_0x42dd73(0x344)+_0x42dd73(0x268)+_0x42dd73(0x249)+'\x6e\x5d','\x66\x69\x6c\x65\x6e\x61\x6d\x65':__filename},async(_0x3e2a3c,_0x4a2f7b,_0x40e8b5,{from:_0xa91fd2,args:_0x5a07ef,reply:_0x81676b})=>{const _0x29f4b3=_0x42dd73,_0x1ef312={'\x6f\x51\x6b\x61\x6d':function(_0x31f1a8,_0x49b8bc){return _0x31f1a8(_0x49b8bc);},'\x5a\x76\x78\x56\x45':function(_0x26511f,_0x1ef322){return _0x26511f(_0x1ef322);},'\x70\x61\x79\x44\x76':_0x29f4b3(0x234)+_0x29f4b3(0x243)+'\x6e\x6e\x65\x6c\x20\x70\x6f\x73\x74\x20'+_0x29f4b3(0x33e),'\x50\x61\x7a\x47\x46':_0x29f4b3(0x25e),'\x72\x6d\x72\x53\x6f':'\x45\x78\x61\x6d\x70\x6c\x65\x73','\x72\x45\x51\x6c\x69':function(_0x52701a,_0x5acbb7){return _0x52701a(_0x5acbb7);},'\x41\x73\x44\x67\x43':function(_0x33f4a5,_0x4c0ebd){return _0x33f4a5(_0x4c0ebd);},'\x56\x6a\x4b\x70\x4e':function(_0xb8381a,_0x4afc0a){return _0xb8381a(_0x4afc0a);},'\x62\x6f\x70\x65\x4f':_0x29f4b3(0x36a)+_0x29f4b3(0x22a),'\x44\x68\x75\x72\x50':function(_0x48c3ef,_0x41acc0){return _0x48c3ef<_0x41acc0;},'\x69\x61\x5a\x56\x64':function(_0x32d318,_0x33cec2){return _0x32d318(_0x33cec2);},'\x63\x76\x4c\x44\x4a':function(_0x22efa0,_0x2af9ff){return _0x22efa0!==_0x2af9ff;},'\x45\x67\x6a\x61\x78':_0x29f4b3(0x350),'\x46\x65\x44\x55\x6d':function(_0xde375b,_0xdcb560){return _0xde375b(_0xdcb560);},'\x66\x76\x6d\x6a\x65':function(_0x512f19,_0xefb8f1){return _0x512f19(_0xefb8f1);},'\x52\x63\x42\x4b\x44':function(_0x5c919d,_0x1564df){return _0x5c919d(_0x1564df);},'\x66\x71\x45\x69\x7a':_0x29f4b3(0x2a2),'\x46\x52\x51\x66\x54':_0x29f4b3(0x234)+_0x29f4b3(0x22f)+_0x29f4b3(0x366),'\x78\x7a\x51\x41\x50':function(_0x3b3478,_0x10d0c6){return _0x3b3478(_0x10d0c6);},'\x50\x4d\x41\x68\x71':function(_0x5f3977,_0x4f4dcb){return _0x5f3977(_0x4f4dcb);},'\x62\x56\x75\x76\x63':_0x29f4b3(0x231)+_0x29f4b3(0x2e8)+_0x29f4b3(0x355)+'\x20\x62\x2c\x20\x6f\x72\x20\x63\x29\x21','\x45\x79\x75\x69\x79':_0x29f4b3(0x320)+_0x29f4b3(0x230)+_0x29f4b3(0x2f2),'\x45\x70\x69\x42\x77':function(_0x180d23,_0x534cd0){return _0x180d23===_0x534cd0;},'\x48\x68\x77\x74\x50':function(_0x28e389,_0x6295a5){return _0x28e389(_0x6295a5);},'\x61\x49\x76\x55\x63':function(_0x4ac8b8,_0x45bd47){return _0x4ac8b8(_0x45bd47);},'\x45\x5a\x54\x52\x70':'\x4e\x6f\x20\x73\x65\x72\x76\x65\x72\x73'+_0x29f4b3(0x30d),'\x53\x63\x6e\x48\x4f':function(_0x212fbd,_0x589f9a,_0x957381){return _0x212fbd(_0x589f9a,_0x957381);},'\x6e\x6f\x57\x61\x58':function(_0x46e4e8,_0x5430aa){return _0x46e4e8(_0x5430aa);},'\x50\x54\x65\x6d\x72':function(_0x1021c6,_0x5dd07c){return _0x1021c6(_0x5dd07c);},'\x4a\x50\x61\x49\x6a':_0x29f4b3(0x253)+_0x29f4b3(0x1ff)+_0x29f4b3(0x341),'\x73\x50\x6b\x65\x59':function(_0xd7cfc4,_0x214017){return _0xd7cfc4(_0x214017);},'\x58\x5a\x6c\x55\x53':_0x29f4b3(0x2e0)+_0x29f4b3(0x21d)+'\x6c\x79','\x50\x4d\x67\x67\x58':'\x44\x65\x74\x61\x69\x6c\x73','\x48\x42\x6d\x79\x51':function(_0x392215,_0x328b76){return _0x392215(_0x328b76);},'\x56\x4d\x4d\x6f\x6e':_0x29f4b3(0x34f),'\x70\x74\x77\x52\x63':function(_0x1e46ac,_0x21170e){return _0x1e46ac(_0x21170e);},'\x6a\x51\x6e\x56\x75':function(_0x2d997e,_0x29766c){return _0x2d997e(_0x29766c);},'\x4a\x72\x55\x72\x79':'\x56\x6f\x74\x65\x20\x63\x6f\x6d\x6d\x61'+_0x29f4b3(0x33a),'\x4b\x45\x6b\x44\x6a':function(_0x429346,_0x309368){return _0x429346(_0x309368);},'\x46\x6a\x59\x4a\x63':'\x45\x72\x72\x6f\x72\x20\x70\x72\x6f\x63'+_0x29f4b3(0x217)+_0x29f4b3(0x245)};try{if(!_0x5a07ef[0x0])return _0x1ef312[_0x29f4b3(0x2a9)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312['\x5a\x76\x78\x56\x45'](toStylistUpper,_0x1ef312[_0x29f4b3(0x258)])+'\x2a\x0a\x0a\ud83d\udccc\x20\x2a'+toStylistUpper(_0x1ef312[_0x29f4b3(0x32d)])+('\x3a\x2a\x20\x2e\x76\x6f\x74\x65\x20\x3c'+_0x29f4b3(0x344)+_0x29f4b3(0x23f)+_0x29f4b3(0x2aa))+_0x1ef312[_0x29f4b3(0x2ec)](toStylistUpper,_0x1ef312[_0x29f4b3(0x23d)])+(_0x29f4b3(0x265)+_0x29f4b3(0x20d)+_0x29f4b3(0x2f5)+_0x29f4b3(0x31e)+_0x29f4b3(0x247)+_0x29f4b3(0x365)+_0x29f4b3(0x2f0)+'\x2e\x63\x6f\x6d\x2f\x63\x68\x61\x6e\x6e'+'\x65\x6c\x2f\x78\x78\x78\x2f\x31\x30\x37'+_0x29f4b3(0x2eb)+_0x29f4b3(0x20d)+_0x29f4b3(0x2f5)+_0x29f4b3(0x31e)+'\x78\x2f\x31\x30\x37\x20\x31\x20\x23\x31'+_0x29f4b3(0x2cc)));const _0x2313a0=_0x5a07ef[0x0];if(!_0x1ef312[_0x29f4b3(0x29d)](isValidChannelPostUrl,_0x2313a0))return _0x1ef312[_0x29f4b3(0x35d)](_0x81676b,'\u274c\x20\x2a'+_0x1ef312['\x56\x6a\x4b\x70\x4e'](toStylistUpper,_0x1ef312[_0x29f4b3(0x319)])+('\x2a\x0a\x2a\x45\x78\x61\x6d\x70\x6c\x65'+_0x29f4b3(0x273)+_0x29f4b3(0x33f)+_0x29f4b3(0x2d6)+_0x29f4b3(0x2ad)));const _0x295e60=extractIdsFromUrl(_0x2313a0);if(!_0x295e60)return _0x1ef312['\x56\x6a\x4b\x70\x4e'](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x29d)](toStylistUpper,_0x29f4b3(0x320)+'\x65\x78\x74\x72\x61\x63\x74\x20\x63\x68'+_0x29f4b3(0x2ce)+_0x29f4b3(0x356)+'\x55\x52\x4c\x21')+'\x2a');let _0x2f9952=null,_0x200143=null;for(let _0x1a6167=0x1;_0x1ef312[_0x29f4b3(0x200)](_0x1a6167,_0x5a07ef[_0x29f4b3(0x21f)]);_0x1a6167++){const _0xaad2bd=_0x5a07ef[_0x1a6167],_0x26d839=_0x1ef312[_0x29f4b3(0x368)](parseServerSelection,_0xaad2bd);if(_0x1ef312[_0x29f4b3(0x1f6)](_0x26d839[_0x29f4b3(0x24d)],_0x1ef312['\x45\x67\x6a\x61\x78']))_0x200143=_0x26d839;else{if(_0x1ef312[_0x29f4b3(0x1f6)](_0x2f9952,null))return _0x1ef312[_0x29f4b3(0x2ae)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x279)](toStylistUpper,_0x29f4b3(0x333)+'\x70\x74\x69\x6f\x6e\x20\x69\x73\x20\x61'+_0x29f4b3(0x324))+_0x29f4b3(0x30c)+_0x1ef312['\x52\x63\x42\x4b\x44'](toStylistUpper,_0x1ef312[_0x29f4b3(0x2a4)])+(_0x29f4b3(0x26a)+_0x29f4b3(0x237)));_0x2f9952=_0xaad2bd;}}if(!_0x2f9952)return _0x1ef312[_0x29f4b3(0x2ae)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x35d)](toStylistUpper,_0x1ef312[_0x29f4b3(0x22d)])+(_0x29f4b3(0x22e)+_0x29f4b3(0x26a)+'\x75\x72\x6c\x3e\x20\x31\x20\x79\x61\x20'+'\x61'));let _0x4d721f=_0x2f9952;if(/^[a-zA-Z]$/['\x74\x65\x73\x74'](_0x2f9952))_0x4d721f=(_0x2f9952[_0x29f4b3(0x2bd)+'\x65']()[_0x29f4b3(0x2f9)](0x0)-0x60)[_0x29f4b3(0x1f2)]();else{if(/^[a-zA-Z]+$/[_0x29f4b3(0x266)](_0x2f9952))return _0x1ef312[_0x29f4b3(0x2cd)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312['\x50\x4d\x41\x68\x71'](toStylistUpper,_0x1ef312[_0x29f4b3(0x207)])+_0x29f4b3(0x30c)+_0x1ef312[_0x29f4b3(0x2ec)](toStylistUpper,_0x29f4b3(0x2a2))+(_0x29f4b3(0x26a)+_0x29f4b3(0x1f9)));}await _0x3e2a3c[_0x29f4b3(0x281)+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u23f3','\x6b\x65\x79':_0x40e8b5['\x6b\x65\x79']}});const _0x220cae=await _0x5ccb2f['\x67\x65\x74'](API_URL,{'\x74\x69\x6d\x65\x6f\x75\x74':0x2710});if(!_0x220cae[_0x29f4b3(0x299)]||!_0x220cae[_0x29f4b3(0x299)][_0x29f4b3(0x293)])return await _0x3e2a3c[_0x29f4b3(0x281)+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x40e8b5['\x6b\x65\x79']}}),_0x81676b('\u274c\x20\x2a'+toStylistUpper(_0x1ef312[_0x29f4b3(0x235)])+'\x2a');const _0x27f917=_0x220cae[_0x29f4b3(0x299)][_0x29f4b3(0x293)];if(_0x1ef312[_0x29f4b3(0x32a)](_0x27f917[_0x29f4b3(0x21f)],0x0))return await _0x3e2a3c['\x73\x65\x6e\x64\x4d\x65\x73\x73\x61\x67'+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x40e8b5[_0x29f4b3(0x2cb)]}}),_0x1ef312[_0x29f4b3(0x318)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x236)](toStylistUpper,_0x1ef312[_0x29f4b3(0x2c3)])+'\x2a');const _0x2fbf2a=_0x1ef312['\x53\x63\x6e\x48\x4f'](getSelectedServers,_0x27f917,_0x200143);if(_0x1ef312[_0x29f4b3(0x32a)](_0x2fbf2a[_0x29f4b3(0x21f)],0x0))return await _0x3e2a3c[_0x29f4b3(0x281)+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x40e8b5[_0x29f4b3(0x2cb)]}}),_0x1ef312[_0x29f4b3(0x275)](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x1fa)](toStylistUpper,_0x1ef312[_0x29f4b3(0x277)])+'\x2a');const _0x584a67=_0x1ef312['\x53\x63\x6e\x48\x4f'](getServerSelectionExplanation,_0x200143,_0x27f917[_0x29f4b3(0x21f)]);let _0x49af6f='\u2756\x20\u2500\u2500\x20\u2726\x20\x2a'+_0x1ef312['\x73\x50\x6b\x65\x59'](toStylistUpper,_0x1ef312['\x58\x5a\x6c\x55\x53'])+_0x29f4b3(0x27d);_0x49af6f+=_0x29f4b3(0x26f)+'\u26a1\x20'+_0x1ef312[_0x29f4b3(0x35d)](toStylistUpper,_0x1ef312['\x50\x4d\x67\x67\x58'])+(_0x29f4b3(0x255)+'\x0a'),_0x49af6f+=_0x29f4b3(0x223)+_0x1ef312[_0x29f4b3(0x2a9)](toStylistUpper,'\x43\x68\x61\x6e\x6e\x65\x6c')+_0x29f4b3(0x262)+_0x295e60[_0x29f4b3(0x2e7)]+'\x0a',_0x49af6f+=_0x29f4b3(0x295)+_0x1ef312[_0x29f4b3(0x282)](toStylistUpper,_0x29f4b3(0x23a))+_0x29f4b3(0x262)+_0x295e60[_0x29f4b3(0x1fb)]+'\x0a',_0x49af6f+=_0x29f4b3(0x27b)+_0x1ef312[_0x29f4b3(0x2b2)](toStylistUpper,_0x1ef312[_0x29f4b3(0x272)])+_0x29f4b3(0x262)+_0x4d721f+'\x0a',_0x49af6f+='\u2551\x20\ud83d\udda5\ufe0f\x20'+_0x584a67+'\x0a',_0x49af6f+='\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+'\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550'+_0x29f4b3(0x315),_0x49af6f+=_0x29f4b3(0x2e9)+toStylistUpper(_0x29f4b3(0x342)+'\x20\x4b\x61\x6d\x72\x61\x6e\x2d\x4d\x64')+'\x5f',await _0x1ef312[_0x29f4b3(0x328)](_0x81676b,_0x49af6f),await _0x3e2a3c[_0x29f4b3(0x281)+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u2705','\x6b\x65\x79':_0x40e8b5[_0x29f4b3(0x2cb)]}});for(const _0x5af11d of _0x2fbf2a){const _0x5d634e=_0x5af11d[_0x29f4b3(0x2e3)]+_0x29f4b3(0x238)+CHREACT_KEY+_0x29f4b3(0x28f)+_0x1ef312[_0x29f4b3(0x368)](encodeURIComponent,_0x2313a0)+_0x29f4b3(0x23c)+_0x1ef312[_0x29f4b3(0x290)](encodeURIComponent,_0x4d721f);_0x5ccb2f['\x67\x65\x74'](_0x5d634e,{'\x74\x69\x6d\x65\x6f\x75\x74':0x1388})['\x63\x61\x74\x63\x68'](()=>{});}}catch(_0x234205){console['\x65\x72\x72\x6f\x72'](_0x1ef312[_0x29f4b3(0x33b)],_0x234205),await _0x3e2a3c['\x73\x65\x6e\x64\x4d\x65\x73\x73\x61\x67'+'\x65'](_0xa91fd2,{'\x72\x65\x61\x63\x74':{'\x74\x65\x78\x74':'\u274c','\x6b\x65\x79':_0x40e8b5[_0x29f4b3(0x2cb)]}}),await _0x1ef312['\x52\x63\x42\x4b\x44'](_0x81676b,_0x29f4b3(0x348)+_0x1ef312[_0x29f4b3(0x35b)](toStylistUpper,_0x1ef312[_0x29f4b3(0x285)])+('\x21\x2a\x0a\x0a\x2a\x45\x72\x72\x6f\x72'+_0x29f4b3(0x262))+_0x234205[_0x29f4b3(0x1ee)]);}});
+import { fileURLToPath } from 'url';
+import { cmd } from '../command.js';
+import axios from 'axios';
+import { lidToPhone } from '../lib/functions.js';
+import { SECURITY_KEY, API_BASE_URL } from '../lib/jawi.js';
+
+const __filename = fileURLToPath(import.meta.url);
+
+// ╔══════════════════════════════════════════╗
+// ║         ⚙️  BASE CONFIG (jawi.js)        ║
+// ╚══════════════════════════════════════════╝
+const SERVERS_URL = `${API_BASE_URL}/server`;
+const KEY = SECURITY_KEY;
+const BOT_NAME = 'KAMRAN-MD';
+
+// ╔══════════════════════════════════════════╗
+// ║              🛠️  HELPERS                 ║
+// ╚══════════════════════════════════════════╝
+function getCountStatus(count) {
+    if (count === 50) return '🔴';
+    if (count >= 40) return '🟣';
+    if (count >= 30) return '🟡';
+    if (count >= 20) return '🟠';
+    if (count >= 10) return '🔵';
+    return '🟢';
+}
+
+function parseEmojis(input) {
+    let emojis = [];
+    const parts = input.split(',').map(p => p.trim()).filter(p => p);
+    for (const part of parts) {
+        const emojiRegex = /[\p{Emoji}\u200d]/u;
+        if (emojiRegex.test(part)) emojis.push(part);
+    }
+    return emojis;
+}
+
+function validateEmojis(emojis) {
+    if (!emojis || emojis.length === 0) {
+        return {
+            valid: false,
+            error: `╭──「 ❌ *ɴᴏ ᴠᴀʟɪᴅ ᴇᴍᴏᴊɪs* 」──╮\n│\n│ *Example:*\n│ \`.chreact https://whatsapp.com/channel/ID/123 😂,❤️,🔥\`\n│\n╰──────────────────────────╯\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+        };
+    }
+    const consecutiveEmojisRegex = /[\p{Emoji}\u200d]{2,}/u;
+    const hasConsecutive = emojis.some(e => consecutiveEmojisRegex.test(e));
+    if (hasConsecutive) {
+        return {
+            valid: false,
+            error: `╭──「 ⚠️ *ɪɴᴠᴀʟɪᴅ ғᴏʀᴍᴀᴛ* 」──╮\n│\n│ Please separate all emojis\n│ with commas ( *,* )\n│\n│ *Example:*\n│ \`.chreact link 😂,❤️,🔥,👏,😮\`\n│\n╰──────────────────────────╯\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+        };
+    }
+    return { valid: true, emojis };
+}
+
+// ╔══════════════════════════════════════════╗
+// ║          🎯  SERVER SELECTION            ║
+// ║   5       → first 5 servers              ║
+// ║   5+10    → servers 5 to 10              ║
+// ║   #1/2/3  → specific servers             ║
+// ║   &5      → legacy first 5               ║
+// ║   &5+10   → legacy range 5-10            ║
+// ╚══════════════════════════════════════════╝
+function matchServerSelection(input) {
+    if (!input) return null;
+    const arg = input.trim();
+
+    const specificMatch = arg.match(/^#([\d\/]+)$/);
+    if (specificMatch) {
+        const numbers = specificMatch[1].split('/').map(n => parseInt(n)).filter(n => !isNaN(n) && n > 0);
+        if (numbers.length > 0) return { type: 'specific', servers: numbers };
+        return null;
+    }
+
+    const firstMatch = arg.match(/^&(\d+)$/);
+    if (firstMatch) {
+        const count = parseInt(firstMatch[1]);
+        if (count > 0) return { type: 'first', count: count };
+        return null;
+    }
+
+    const legacyRangeMatch = arg.match(/^&(\d+)\+(\d+)$/);
+    if (legacyRangeMatch) {
+        const start = parseInt(legacyRangeMatch[1]);
+        const end = parseInt(legacyRangeMatch[2]);
+        if (start > 0 && end > 0 && start <= end) return { type: 'range', start: start, end: end };
+        return null;
+    }
+
+    const rangeMatch = arg.match(/^(\d+)\+(\d+)$/);
+    if (rangeMatch) {
+        const start = parseInt(rangeMatch[1]);
+        const end = parseInt(rangeMatch[2]);
+        if (start > 0 && end > 0 && start <= end) return { type: 'range', start: start, end: end };
+        return null;
+    }
+
+    const plainMatch = arg.match(/^(\d+)$/);
+    if (plainMatch) {
+        const count = parseInt(plainMatch[1]);
+        if (count > 0) return { type: 'first', count: count };
+    }
+
+    return null;
+}
+
+function getSelectedServers(servers, selection) {
+    if (!selection || selection.type === 'all') return servers;
+    if (selection.type === 'specific') {
+        const selected = [];
+        for (const num of selection.servers) {
+            if (num <= servers.length) selected.push(servers[num - 1]);
+        }
+        return selected;
+    }
+    if (selection.type === 'first') return servers.slice(0, selection.count);
+    if (selection.type === 'range') {
+        const start = Math.max(0, selection.start - 1);
+        const end = Math.min(servers.length, selection.end);
+        return servers.slice(start, end);
+    }
+    return servers;
+}
+
+function getServerSelectionExplanation(selection, totalServers) {
+    if (!selection || selection.type === 'all') return `🌐 *All ${totalServers} servers*`;
+    if (selection.type === 'specific') return `🎯 *Specific servers:* \`#${selection.servers.join('/')}\``;
+    if (selection.type === 'first') return `🎯 *First ${selection.count} servers*`;
+    if (selection.type === 'range') return `🎯 *Servers ${selection.start} to ${selection.end}*`;
+    return `🌐 *All ${totalServers} servers*`;
+}
+
+async function fetchServers() {
+    const all = await axios.get(SERVERS_URL, { timeout: 15000 });
+    return all.data?.servers || [];
+}
+
+// ╔══════════════════════════════════════════╗
+// ║        🗳️  VOTE OPTION NORMALIZER        ║
+// ╚══════════════════════════════════════════╝
+const LETTER_TO_OPTION = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10 };
+
+function normalizeVoteOption(raw) {
+    const lower = raw.toString().toLowerCase().trim();
+    if (/^(10|[1-9])$/.test(lower)) return lower;
+    if (Object.prototype.hasOwnProperty.call(LETTER_TO_OPTION, lower)) return String(LETTER_TO_OPTION[lower]);
+    return null;
+}
+
+function isValidChannelPostUrl(url) {
+    const pattern = /^https?:\/\/(?:www\.)?whatsapp\.com\/channel\/[a-zA-Z0-9]+\/\d+$/;
+    return pattern.test(url);
+}
+
+function extractIdsFromUrl(url) {
+    const match = url.match(/\/channel\/([a-zA-Z0-9]+)\/(\d+)/);
+    if (match) {
+        return { channelId: match[1], postId: match[2] };
+    }
+    return null;
+}
+
+// ╔══════════════════════════════════════════╗
+// ║   ⚡ BACKGROUND DISPATCH (fire-forget)   ║
+// ╚══════════════════════════════════════════╝
+function dispatchChreact(selectedServers, url, emojisString) {
+    setImmediate(() => {
+        for (const server of selectedServers) {
+            axios.get(`${server.url}/chreact?key=${KEY}&url=${encodeURIComponent(url)}&emojis=${encodeURIComponent(emojisString)}`, { timeout: 5000 }).catch(() => {});
+        }
+    });
+}
+
+function dispatchVote(selectedServers, channelId, postId, options) {
+    setImmediate(() => {
+        for (const opt of options) {
+            for (const server of selectedServers) {
+                axios.get(`${server.url}/chvote?key=${KEY}&channelJid=${encodeURIComponent(channelId)}&postId=${encodeURIComponent(postId)}&option=${encodeURIComponent(opt)}`, { timeout: 5000 }).catch(() => {});
+            }
+        }
+    });
+}
+
+// ╔══════════════════════════════════════════╗
+// ║          📊  STATUS COMMAND              ║
+// ╚══════════════════════════════════════════╝
+cmd({
+    pattern: "erfan",
+    alias: ["serverstatus", "stats", "servers"],
+    react: "📊",
+    desc: "Check server status and active users",
+    category: "owner",
+    use: ".status",
+    filename: __filename
+}, async (conn, mek, m, { from, reply, react }) => {
+    try {
+        await react('⏳');
+        const servers = await fetchServers();
+        if (!servers.length) {
+            await react('❌');
+            return reply(`╭──「 ❌ *ᴇʀʀᴏʀ* 」──╮\n│ Failed to fetch server list.\n╰──────────────────╯\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        let serverStatus = [];
+        let totalActive = 0, totalLimit = 0, onlineServers = 0, offlineServers = 0;
+
+        for (const server of servers) {
+            try {
+                const statusResponse = await axios.get(`${server.url}/active`, { timeout: 8000 });
+                if (statusResponse.data && !statusResponse.data.error) {
+                    const count = statusResponse.data.count || 0;
+                    const limit = statusResponse.data.limit || 50;
+                    const statusEmoji = getCountStatus(count);
+                    serverStatus.push({ server: server.id, name: server.name, count, limit, status: `${statusEmoji} ONLINE` });
+                    totalActive += count;
+                    totalLimit += limit;
+                    onlineServers++;
+                } else {
+                    serverStatus.push({ server: server.id, name: server.name, count: 0, limit: 50, status: '🟡 NO DATA' });
+                    offlineServers++;
+                }
+            } catch (error) {
+                serverStatus.push({ server: server.id, name: server.name, count: 0, limit: 50, status: '🔴 OFFLINE' });
+                offlineServers++;
+            }
+        }
+
+        await react('✅');
+        let statusMessage =
+`╭━━━〔 📊 *sᴇʀᴠᴇʀ sᴛᴀᴛᴜs* 〕━━━╮
+┃
+┃  🌐 *ᴛᴏᴛᴀʟ :* \`${servers.length}\`
+┃  🟢 *ᴏɴʟɪɴᴇ :* \`${onlineServers}\`  |  🔴 *ᴏғғʟɪɴᴇ :* \`${offlineServers}\`
+┃  ⚡ *ᴀᴄᴛɪᴠᴇ :* \`${totalActive}/${totalLimit}\`
+┃
+┣━━━━━━━━━━━━━━━━━━━━━┫\n`;
+
+        serverStatus.forEach((s) => {
+            const [statusIcon, statusText] = s.status.split(' ');
+            statusMessage += `┃  ${statusIcon} *${s.name.padEnd(8)}* : \`${s.count.toString().padStart(2)}/${s.limit}\` • *${statusText}*\n`;
+        });
+
+        statusMessage += `┃\n╰━━━━━━━━━━━━━━━━━━━━━╯\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`;
+        await reply(statusMessage);
+    } catch (error) {
+        console.error("Status command error:", error);
+        await react('❌');
+        await reply(`❌ *Error checking server status.*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+    }
+});
+
+// ╔══════════════════════════════════════════╗
+// ║         🎯  CHREACT COMMAND              ║
+// ║    reply first, then fire-and-forget     ║
+// ╚══════════════════════════════════════════╝
+cmd({
+    pattern: "chreact",
+    alias: ["channelreact", "react", "rp"],
+    react: "🎯",
+    desc: "React to WhatsApp channel post with server selection",
+    category: "group",
+    use: ".chreact <channel_post_url> [emojis] [server_selection]",
+    filename: __filename
+}, async (conn, mek, m, { from, args, reply }) => {
+    try {
+        if (!args[0]) {
+            return reply(
+`╭━━━〔 🎯 *ᴄʜᴀɴɴᴇʟ ʀᴇᴀᴄᴛ* 〕━━━╮
+┃
+┃  ❌ *Please provide a post URL!*
+┃
+┃  📌 *ᴜsᴀɢᴇ :*
+┃  \`.chreact <url> [emojis] [selection]\`
+┃
+┃  🖥️ *sᴇʀᴠᴇʀ sᴇʟᴇᴄᴛɪᴏɴ :*
+┃  • \`5\`      ➜ first 5 servers
+┃  • \`5+10\`   ➜ servers 5 to 10
+┃  • \`#1/2/3\` ➜ specific servers
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+            );
+        }
+
+        const url = args[0];
+        if (!isValidChannelPostUrl(url)) {
+            return reply(`❌ *Invalid URL format!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const ids = extractIdsFromUrl(url);
+        if (!ids) {
+            return reply(`❌ *Failed to extract channel/post IDs from URL!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        let emojis = [], emojisString = '', selection = null;
+        const remainingArgs = args.slice(1);
+        let emojiArgs = [];
+
+        for (const arg of remainingArgs) {
+            const parsed = matchServerSelection(arg);
+            if (parsed) selection = parsed;
+            else emojiArgs.push(arg);
+        }
+
+        if (emojiArgs.length > 0) {
+            const emojiText = emojiArgs.join(' ');
+            emojis = parseEmojis(emojiText);
+            emojisString = emojis.join(',');
+        }
+
+        if (!emojisString) {
+            emojis = ['❤️', '👍', '🔥'];
+            emojisString = emojis.join(',');
+        }
+
+        const validation = validateEmojis(emojis);
+        if (!validation.valid) return reply(validation.error);
+
+        await conn.sendMessage(from, { react: { text: '⏳', key: m.key } });
+        const servers = await fetchServers();
+        if (!servers.length) {
+            await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+            return reply(`❌ *Failed to fetch server list!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const selectedServers = getSelectedServers(servers, selection);
+        if (selectedServers.length === 0) {
+            await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+            return reply(`❌ *No valid servers selected!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const selectionInfo = getServerSelectionExplanation(selection, servers.length);
+
+        // ✅ Reply FIRST
+        const resultMessage =
+`╭━━━〔 ✅ *ʀᴇᴀᴄᴛɪᴏɴs sᴇɴᴛ* 〕━━━╮
+┃
+┃  🎯 *ᴄʜᴀɴɴᴇʟ :* \`${ids.channelId}\`
+┃  📝 *ᴘᴏsᴛ    :* \`${ids.postId}\`
+┃  😊 *ᴇᴍᴏᴊɪs  :* ${validation.emojis.join(' ')}
+┃  🖥️ ${selectionInfo}
+┃  📨 *sᴇɴᴛ ᴛᴏ :* \`${selectedServers.length} servers\`
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`;
+
+        await reply(resultMessage);
+        await conn.sendMessage(from, { react: { text: '✅', key: m.key } });
+
+        // ✅ THEN fire-and-forget to servers
+        dispatchChreact(selectedServers, url, emojisString);
+
+    } catch (error) {
+        console.error("React post error:", error);
+        await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+        await reply(`❌ *Error processing request!*\n\n*Error:* ${error.message}\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+    }
+});
+
+// ╔══════════════════════════════════════════╗
+// ║           🔑  PAIR COMMAND               ║
+// ╚══════════════════════════════════════════╝
+cmd({
+    pattern: "pair",
+    alias: ["getpair", "clonebot"],
+    react: "✅",
+    desc: "Get pairing code for bot",
+    category: "owner",
+    use: ".pair 923427582XXX",
+    filename: __filename
+}, async (conn, mek, m, { from, args, q, sender, senderNumber, reply, react }) => {
+    try {
+        await react('⏳');
+        let phoneNumber;
+        if (args[0]) {
+            phoneNumber = args[0].trim().replace(/[^0-9]/g, '');
+        } else {
+            if (sender.includes('@lid')) {
+                try {
+                    const convertedNumber = await lidToPhone(conn, sender);
+                    phoneNumber = convertedNumber ? convertedNumber.replace(/[^0-9]/g, '') : senderNumber;
+                } catch (e) {
+                    phoneNumber = senderNumber;
+                }
+            } else {
+                phoneNumber = senderNumber;
+            }
+        }
+
+        if (!phoneNumber || phoneNumber.length < 10 || phoneNumber.length > 15) {
+            await react('❌');
+            return reply(
+`╭━━━〔 ⚠️ *ɪɴᴠᴀʟɪᴅ ɴᴜᴍʙᴇʀ* 〕━━━╮
+┃
+┃  Please provide a valid phone
+┃  number without *+*
+┃
+┃  📌 *Example:* \`.pair 923427582XXX\`
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+            );
+        }
+
+        const servers = await fetchServers();
+        if (!servers.length) {
+            await react('❌');
+            return reply(`❌ *Failed to fetch server list!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const shuffledServers = [...servers];
+        for (let i = shuffledServers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledServers[i], shuffledServers[j]] = [shuffledServers[j], shuffledServers[i]];
+        }
+
+        let pairingCode = null;
+        let lastError = null;
+
+        for (const selectedServer of shuffledServers) {
+            try {
+                const response = await axios.get(`${selectedServer.url}/code`, {
+                    params: { number: phoneNumber, key: KEY },
+                    timeout: 20000
+                });
+
+                if (response.data && response.data.code) {
+                    pairingCode = response.data.code;
+                    break;
+                }
+                lastError = response.data?.error || 'No code returned';
+            } catch (err) {
+                lastError = err.message;
+                continue;
+            }
+        }
+
+        if (!pairingCode) {
+            await react('❌');
+            return reply(`╭━━━〔 ❌ *ᴘᴀɪʀɪɴɢ ғᴀɪʟᴇᴅ* 〕━━━╮\n┃  Please try again later.\n┃  _${lastError || 'All servers failed'}_\n╰━━━━━━━━━━━━━━━━━━━━━╯\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        await react('✅');
+        await reply(
+`╭━━━〔 🔑 *ᴘᴀɪʀɪɴɢ ᴄᴏᴅᴇ* 〕━━━╮
+┃
+┃  📱 *ɴᴜᴍʙᴇʀ :* \`${phoneNumber}\`
+┃  🔐 *ᴄᴏᴅᴇ   :* *${pairingCode}*
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+        );
+        await reply(pairingCode);
+
+    } catch (error) {
+        console.error("Pair command error:", error);
+        await react('❌');
+        let errorMessage = "❌ An error occurred while getting pairing code. Please try again later.";
+        if (error.response) errorMessage = `❌ Server error: ${error.response.status}`;
+        else if (error.request) errorMessage = "❌ No response from server. Server might be offline.";
+        await reply(`${errorMessage}\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+    }
+});
+
+// ╔══════════════════════════════════════════╗
+// ║           🗳️  VOTE COMMAND               ║
+// ║    reply first, then fire-and-forget     ║
+// ╚══════════════════════════════════════════╝
+cmd({
+    pattern: "vote",
+    alias: ["chvote", "pollvote"],
+    react: "🗳️",
+    desc: "Vote on WhatsApp channel poll (multi-option + letters)",
+    category: "group",
+    use: ".vote <channel_post_url> <option...> [server_selection]",
+    filename: __filename
+}, async (conn, mek, m, { from, args, reply }) => {
+    try {
+        if (!args[0]) {
+            return reply(
+`╭━━━〔 🗳️ *ᴘᴏʟʟ ᴠᴏᴛᴇ ɢᴜɪᴅᴇ* 〕━━━╮
+┃
+┃  ❌ *Please provide a post URL!*
+┃
+┃  📌 *ᴜsᴀɢᴇ :*
+┃  \`.vote <url> <option...> [selection]\`
+┃
+┃  💡 *ᴇxᴀᴍᴘʟᴇs :*
+┃  • \`.vote <url> 1\`
+┃  • \`.vote <url> a\`
+┃  • \`.vote <url> a b c\`  *(1, 2, 3)*
+┃  • \`.vote <url> 1 2\`    *(opt 1 & 2)*
+┃  • \`.vote <url> a 5\`    *(first 5)*
+┃  • \`.vote <url> a b 5+10\` *(5–10)*
+┃
+┃  🎯 *ᴏᴘᴛɪᴏɴs :* \`1-10\` or \`a-j\`
+┃  🖥️ *sᴇʟᴇᴄᴛ  :* \`5\` | \`5+10\` | \`#1/2/3\`
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+            );
+        }
+
+        const url = args[0];
+        if (!isValidChannelPostUrl(url)) {
+            return reply(`❌ *Invalid URL format!*\n\n*Example:* \`https://whatsapp.com/channel/xxx/123\`\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const ids = extractIdsFromUrl(url);
+        if (!ids) {
+            return reply(`❌ *Failed to extract channel/post IDs from URL!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const options = [];
+        let selection = null;
+
+        const optionArgs = args.slice(1);
+        for (let i = 0; i < optionArgs.length; i++) {
+            const arg = optionArgs[i];
+
+            const sel = matchServerSelection(arg);
+            const isExplicitSelection = /^([#&])/.test(arg) || /^\d+\+\d+$/.test(arg);
+            if (isExplicitSelection && sel) {
+                selection = sel;
+                continue;
+            }
+
+            const opt = normalizeVoteOption(arg);
+            if (opt !== null) {
+                if (options.length > 0 && /^\d+$/.test(arg)) {
+                    if (sel) {
+                        selection = sel;
+                        continue;
+                    }
+                }
+                if (!options.includes(opt)) options.push(opt);
+                continue;
+            }
+
+            if (sel) selection = sel;
+        }
+
+        if (options.length === 0) {
+            return reply(
+`╭━━━〔 ⚠️ *ᴍɪssɪɴɢ ᴏᴘᴛɪᴏɴ* 〕━━━╮
+┃
+┃  Please provide at least one option!
+┃
+┃  • \`.vote <url> 1\`
+┃  • \`.vote <url> a b c\`
+┃
+┃  📌 _Letters a–j auto-convert to 1–10._
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`
+            );
+        }
+
+        await conn.sendMessage(from, { react: { text: '⏳', key: m.key } });
+
+        const servers = await fetchServers();
+        if (!servers.length) {
+            await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+            return reply(`❌ *Failed to fetch server list!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const selectedServers = getSelectedServers(servers, selection);
+        if (selectedServers.length === 0) {
+            await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+            return reply(`❌ *No valid servers selected!*\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+        }
+
+        const selectionInfo = getServerSelectionExplanation(selection, servers.length);
+
+        // ✅ Reply FIRST
+        const resultMessage =
+`╭━━━〔 ✅ *ᴠᴏᴛᴇ sᴇɴᴛ* 〕━━━╮
+┃
+┃  🎯 *ᴄʜᴀɴɴᴇʟ :* \`${ids.channelId}\`
+┃  📝 *ᴘᴏsᴛ    :* \`${ids.postId}\`
+┃  🗳️ *ᴏᴘᴛɪᴏɴs :* \`${options.join(', ')}\`
+┃  🖥️ ${selectionInfo}
+┃  📨 *sᴇɴᴛ ᴛᴏ :* \`${selectedServers.length} servers\`
+┃
+╰━━━━━━━━━━━━━━━━━━━━━╯
+
+> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`;
+
+        await reply(resultMessage);
+        await conn.sendMessage(from, { react: { text: '✅', key: m.key } });
+
+        // ✅ THEN fire-and-forget to servers
+        dispatchVote(selectedServers, ids.channelId, ids.postId, options);
+
+    } catch (error) {
+        console.error("Vote command error:", error);
+        await conn.sendMessage(from, { react: { text: '❌', key: m.key } });
+        await reply(`❌ *Error processing request!*\n\n*Error:* ${error.message}\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME}*`);
+    }
+});
