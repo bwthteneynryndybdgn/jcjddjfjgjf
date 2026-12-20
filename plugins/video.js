@@ -55,79 +55,101 @@ async function fetchBuffer(url) {
     return buf.length > 0 ? buf : null;
 }
 
-function safeName(title = 'video') {
-    return `${String(title).replace(/[/\\?%*:|"<>]/g, '').trim() || 'video'}.mp4`;
-}
+async function fetchOmegaVideo(targetUrl, quality = '480') {
+    const res = await axios.get(API_BASE, {
+        params: {
+            action: 'download',
+            url: targetUrl,
+            quality,
+            type: 'video',
+            bitrate: 128
+        },
+        timeout: 45000,
+        headers: { 'Accept': 'application/json' }
+    });
 
-// Reusable Document Downloader for Drama & Cartoon
-async function sendAsDocument(conn, mek, from, text, reply, modeLabel, searchSuffix) {
-    const { url, query, quality } = parseArgs(text);
-    if (!url && !query) {
-        return reply(`Usage: .${modeLabel.toLowerCase()} <name or youtube-url> [720p|480p|1080p]`);
+    const data = res?.data?.data;
+    if (!res?.data?.success || !data) {
+        throw new Error('Invalid API response');
     }
 
-    try {
-        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+    const picked = pickVideoUrl(data, quality);
+    if (!picked.url) throw new Error('Video downloadUrl not found');
 
-        let targetUrl = url;
-        if (!targetUrl && query) {
-            const searchQuery = query.toLowerCase().includes(searchSuffix) ? query : `${query} ${searchSuffix}`;
-            const search = await yts(searchQuery);
-            const first = search?.videos?.[0];
-            if (!first?.url) {
-                throw new Error(`No YouTube result found for that ${modeLabel.toLowerCase()}`);
-            }
-            targetUrl = first.url;
-        }
-
-        const res = await axios.get(API_BASE, {
-            params: {
-                action: 'download',
-                url: targetUrl,
-                quality,
-                type: 'video',
-                bitrate: 128
-            },
-            timeout: 45000,
-            headers: { 'Accept': 'application/json' }
-        });
-
-        const data = res?.data?.data;
-        if (!res?.data?.success || !data) {
-            throw new Error('Invalid API response');
-        }
-
-        const picked = pickVideoUrl(data, quality);
-        if (!picked.url) throw new Error('Video downloadUrl not found');
-
-        const title = data.title || query || modeLabel;
-        const fileName = safeName(title);
-        const caption =
-            `*${title}*\n` +
-            `Channel: ${data.channel || 'Unknown'}\n` +
-            `Duration: ${data.durationLabel || data.duration || 'N/A'}\n` +
-            `Quality: ${picked.label}`;
-
-        const buf = await fetchBuffer(picked.url).catch(() => null);
-
-        await conn.sendMessage(from, {
-            document: buf || { url: picked.url },
-            mimetype: 'video/mp4',
-            fileName,
-            caption
-        }, { quoted: mek });
-
-        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
-    } catch (err) {
-        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
-        return reply(`❌ ${err?.message || err}`);
-    }
+    const buf = await fetchBuffer(picked.url).catch(() => null);
+    return {
+        data,
+        picked,
+        source: buf || { url: picked.url }
+    };
 }
 
-// ==================== 1. ORIGINAL .ytdl2 ====================
+async function sendPhotoThenDocument(conn, mek, from, query, label, minSeconds = 0, quality = '480') {
+    const search = await yts(query);
+    const videos = search?.videos || [];
+    if (!videos.length) {
+        throw new Error(`No ${label} result found for that search`);
+    }
+
+    const filtered = minSeconds > 0
+        ? videos.filter((v) => (v.seconds || 0) >= minSeconds)
+        : videos;
+    const target = filtered[0] || videos[0];
+
+    const title = target.title || `${label} Video`;
+    const channel = target.author?.name || 'Unknown';
+    const duration = target.timestamp || 'N/A';
+    const views = target.views ? target.views.toLocaleString() : 'N/A';
+    const thumbUrl = target.thumbnail || target.image || '';
+
+    // 1. Pehle photo (thumbnail) + details card
+    const infoCaption =
+        `> *KAMRAN-MD ${label.toUpperCase()}* 📺\n\n` +
+        `📌 *Title:* ${title}\n` +
+        `👤 *Channel:* ${channel}\n` +
+        `⏱️ *Duration:* ${duration}\n` +
+        `👁️ *Views:* ${views}\n\n` +
+        `_Document download ho raha hai, intezar karein..._`;
+
+    let thumbBuf = null;
+    if (thumbUrl) {
+        thumbBuf = await fetchBuffer(thumbUrl).catch(() => null);
+        try {
+            await conn.sendMessage(
+                from,
+                { image: thumbBuf || { url: thumbUrl }, caption: infoCaption },
+                { quoted: mek }
+            );
+        } catch (_) {
+            await conn.sendMessage(from, { text: infoCaption }, { quoted: mek });
+        }
+    } else {
+        await conn.sendMessage(from, { text: infoCaption }, { quoted: mek });
+    }
+
+    // 2. Uske baad Document format mein video
+    const { data, picked, source } = await fetchOmegaVideo(target.url, quality);
+    const finalTitle = data.title || title;
+    const safeName = `${String(finalTitle).replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80) || label}.mp4`;
+
+    const docPayload = {
+        document: source,
+        mimetype: 'video/mp4',
+        fileName: safeName,
+        caption: `📥 *${finalTitle}* (${picked.label || `${quality}p`})`
+    };
+
+    if (thumbBuf) {
+        docPayload.jpegThumbnail = thumbBuf.toString('base64');
+    }
+
+    await conn.sendMessage(from, docPayload, { quoted: mek });
+}
+
+// ==================== VIDEO COMMAND (UNCHANGED) ====================
 cmd({
-    pattern: "video",
-    alias: ["ytv", "video2"],
+    pattern: "ytdl2",
+    alias: ["yt2", "ytv2"],
     category: "downloader",
     react: "📥",
     filename: __filename
@@ -135,7 +157,7 @@ cmd({
 async (conn, mek, m, { from, text, reply }) => {
     const { url, query, quality, type } = parseArgs(text);
     if (!url && !query) {
-        return reply('Usage: .video <song/video name or youtube-url> [720p|480p|1080p|mp3]');
+        return reply('Usage: .ytdl2 <song/video name or youtube-url> [720p|480p|1080p|mp3]');
     }
 
     try {
@@ -206,26 +228,68 @@ async (conn, mek, m, { from, text, reply }) => {
     }
 });
 
-// ==================== 2. .drama (Document) ====================
+// ==================== DRAMA COMMAND (PHOTO -> DOCUMENT) ====================
 cmd({
     pattern: "drama",
-    alias: ["dramas", "pakdrama"],
+    alias: ["pakdrama", "dramas"],
     category: "downloader",
-    react: "🎭",
+    react: "📺",
     filename: __filename
 },
 async (conn, mek, m, { from, text, reply }) => {
-    return sendAsDocument(conn, mek, from, text, reply, 'Drama', 'drama');
+    const query = String(text || '').trim();
+    if (!query) return reply('Usage: .drama <drama name>');
+
+    try {
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+        await sendPhotoThenDocument(conn, mek, from, query, 'Drama', 1200, '480');
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+        return reply(`❌ ${err?.message || err}`);
+    }
 });
 
-// ==================== 3. .cartoon (Document) ====================
+// ==================== CARTOON COMMAND (PHOTO -> DOCUMENT) ====================
 cmd({
     pattern: "cartoon",
-    alias: ["cartoons", "toon"],
+    alias: ["cartoons", "kids"],
     category: "downloader",
     react: "🧸",
     filename: __filename
 },
 async (conn, mek, m, { from, text, reply }) => {
-    return sendAsDocument(conn, mek, from, text, reply, 'Cartoon', 'cartoon');
+    const query = String(text || '').trim();
+    if (!query) return reply('Usage: .cartoon <cartoon name>');
+
+    try {
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+        await sendPhotoThenDocument(conn, mek, from, query, 'Cartoon', 600, '480');
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+        return reply(`❌ ${err?.message || err}`);
+    }
+});
+
+// ==================== MOVIE COMMAND (PHOTO -> DOCUMENT) ====================
+cmd({
+    pattern: "movie",
+    alias: ["movies", "film"],
+    category: "downloader",
+    react: "🎬",
+    filename: __filename
+},
+async (conn, mek, m, { from, text, reply }) => {
+    const query = String(text || '').trim();
+    if (!query) return reply('Usage: .movie <movie name>');
+
+    try {
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+        await sendPhotoThenDocument(conn, mek, from, query, 'Movie', 0, '480');
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+        return reply(`❌ ${err?.message || err}`);
+    }
 });
