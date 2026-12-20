@@ -2,24 +2,12 @@
 import { fileURLToPath } from 'url';
 import { cmd } from '../command.js';
 import config from '../config.js';
-import { generateWAMessageFromContent, downloadContentFromMessage } from 'baileys';
+import { generateWAMessageFromContent } from 'baileys';
 import { loadViewOnce } from '../lib/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
 const positiveKeywords = ["❤️", "nice", "oh", "good", "cute", "🌝", "🥵", "💋", "👍", "🌚", "😘", "❤", "😍", "🔥", "👀", "ok", "🙂", "nice", "wow", "😩", "super"];
-
-const mediaTypeMap = {
-    imageMessage: 'image',
-    videoMessage: 'video',
-    audioMessage: 'audio'
-};
-
-const contentKeyMap = {
-    imageMessage: 'image',
-    videoMessage: 'video',
-    audioMessage: 'audio'
-};
 
 // ==================== HELPERS ====================
 function unwrapViewOnce(message) {
@@ -58,67 +46,24 @@ async function resolveMedia(client, m) {
     return { type: u.type, media: u.media };
 }
 
-async function downloadToBuffer(type, media) {
-    const dlKind = mediaTypeMap[type];
-    if (!dlKind || !media) return null;
-
-    const stream = await downloadContentFromMessage(media, dlKind);
-    const chunks = [];
-    for await (const chunk of stream) {
-        chunks.push(chunk);
-    }
-    const buf = Buffer.concat(chunks);
-    return buf.length > 0 ? buf : null;
-}
-
-function getBotJid(client) {
-    const raw = client?.user?.id || '';
-    if (!raw) return null;
-    return raw.includes(':') ? `${raw.split(':')[0]}@s.whatsapp.net` : raw;
-}
-
 async function relayReveal(client, message, dest, type, media, senderJid, isKeyword = false) {
-    const botJid = getBotJid(client);
-    if (!botJid) throw new Error('Bot JID not ready');
+    const replayNode = { ...media };
+    delete replayNode.viewOnce;
 
-    const BOT_NAME = config?.BOT_NAME || "KAMRAN-MD";
+    const BOT_NAME = config.BOT_NAME || "SIGMA-MD";
     const footer = `> *Powered by ${BOT_NAME}*`;
-    const shortKey = contentKeyMap[type];
 
-    let buffer = null;
-    try {
-        buffer = await downloadToBuffer(type, media);
-    } catch (_) {
-        buffer = null;
+    if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
+        replayNode.caption = footer;
     }
 
-    let waMsg;
-    if (buffer) {
-        const payload = { [shortKey]: buffer };
-        if (type === 'audioMessage') {
-            payload.mimetype = media?.mimetype || 'audio/mp4';
-            payload.ptt = Boolean(media?.ptt);
-        } else if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
-            payload.caption = footer;
-        }
-        waMsg = await generateWAMessageFromContent(
-            dest,
-            { [`${shortKey}Message`]: payload },
-            { userJid: botJid, quoted: message, upload: client.waUploadToServer }
-        );
-    } else {
-        const replayNode = { ...media };
-        delete replayNode.viewOnce;
-        if ((type === 'imageMessage' || type === 'videoMessage') && !isKeyword) {
-            replayNode.caption = footer;
-        }
-        waMsg = await generateWAMessageFromContent(
-            dest,
-            { [type]: replayNode },
-            { userJid: botJid, quoted: message }
-        );
-    }
-
+    const content = { [type]: replayNode };
+    const waMsg = await generateWAMessageFromContent(
+        dest,
+        content,
+        { userJid: client.user.id, quoted: message }
+    );
+    
     await client.relayMessage(dest, waMsg.message, { messageId: waMsg.key.id });
 
     if (isKeyword) {
@@ -134,7 +79,7 @@ async function relayReveal(client, message, dest, type, media, senderJid, isKeyw
         const textMsg = await generateWAMessageFromContent(
             dest,
             { extendedTextMessage: { text: footer } },
-            { userJid: botJid, quoted: fakeMek }
+            { userJid: client.user.id, quoted: fakeMek }
         );
 
         await client.relayMessage(dest, textMsg.message, { messageId: textMsg.key.id });
@@ -149,7 +94,7 @@ cmd({ 'on': "body" }, async (client, message, m, { from, body, isCreator }) => {
         if (!positiveKeywords.includes(text)) return;
         if (!m.quoted?.viewOnce) return;
 
-        const dest = getBotJid(client);
+        const dest = client.user?.id ? client.user.id.split(':')[0] + '@s.whatsapp.net' : null;
         if (!dest) return;
 
         const { type, media } = await resolveMedia(client, m);
@@ -157,9 +102,7 @@ cmd({ 'on': "body" }, async (client, message, m, { from, body, isCreator }) => {
 
         const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
         await relayReveal(client, message, dest, type, media, senderJid, true);
-    } catch (error) {
-        console.error('[VIEWONCE BODY] Error:', error?.message || error);
-    }
+    } catch (error) {}
 });
 
 // ==================== .vv (Same Chat) ====================
@@ -180,10 +123,7 @@ cmd({
 
         const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
         await relayReveal(client, message, from, type, media, senderJid, false);
-    } catch (error) {
-        console.error('[VV] Error:', error?.message || error);
-        return reply(`❌ ${error?.message || error}`);
-    }
+    } catch (error) {}
 });
 
 // ==================== .vv2 (Bot Inbox) ====================
@@ -197,16 +137,13 @@ cmd({
         if (!isCreator) return;
         if (!m.quoted) return reply("*🍁 Please reply to a view once message!*");
 
-        const dest = getBotJid(client);
-        if (!dest) return reply("*❌ Bot JID not found!*");
+        const dest = client.user?.id ? client.user.id.split(':')[0] + '@s.whatsapp.net' : null;
+        if (!dest) return;
 
         const { type, media } = await resolveMedia(client, m);
         if (!type || !media) return reply("*❌ Only image, video, and audio view once messages are supported!*");
 
         const senderJid = m.quoted?.sender || m.quoted?.key?.participant || m.quoted?.key?.remoteJid;
         await relayReveal(client, message, dest, type, media, senderJid, false);
-    } catch (error) {
-        console.error('[VV2] Error:', error?.message || error);
-        return reply(`❌ ${error?.message || error}`);
-    }
+    } catch (error) {}
 });
