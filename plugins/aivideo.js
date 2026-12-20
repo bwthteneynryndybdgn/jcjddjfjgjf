@@ -67,13 +67,38 @@ class OmDownloader {
       return { cookies: this.cachedCookies, actionId: this.cachedActionId };
     }
 
-    const res = await fetch(`${BASE_URL}/id`, {
-      headers: {
-        'User-Agent': this.userAgent,
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8'
-      }
-    });
-    if (!res.ok) throw new Error(`Failed to initialize session from omdown.site (Status ${res.status})`);
+    const paths = ['/id', '/en', '/'];
+    let res = null;
+    let lastStatus = 0;
+
+    for (const p of paths) {
+      try {
+        const candidate = await fetch(`${BASE_URL}${p}`, {
+          redirect: 'follow',
+          headers: {
+            'User-Agent': this.userAgent,
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9,id;q=0.8',
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+            'Upgrade-Insecure-Requests': '1',
+            'Sec-Fetch-Dest': 'document',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-Site': 'none',
+            'Sec-Fetch-User': '?1'
+          }
+        });
+        lastStatus = candidate.status;
+        if (candidate.ok) {
+          res = candidate;
+          break;
+        }
+      } catch (_) {}
+    }
+
+    if (!res) {
+      throw new Error(`Failed to initialize session from omdown.site (Status ${lastStatus || 403})`);
+    }
 
     const setCookieHeaders = res.headers.getSetCookie
       ? res.headers.getSetCookie()
@@ -257,41 +282,6 @@ class OmDownloader {
     };
   }
 
-  async download(downloadUrl, outputPath, options = {}) {
-    if (!downloadUrl) throw new Error('downloadUrl is required');
-    if (!outputPath) throw new Error('outputPath is required');
-    if (!this.cachedCookies) await this.initSession();
-    const cookies = options.cookies || this.cachedCookies;
-
-    const res = await fetch(downloadUrl, {
-      headers: {
-        'User-Agent': this.userAgent,
-        Referer: `${BASE_URL}/id`,
-        Cookie: cookies,
-        'Sec-Fetch-Site': 'same-origin',
-        'Sec-Fetch-Mode': 'navigate',
-        'Sec-Fetch-Dest': 'document',
-        Accept: '*/*'
-      }
-    });
-
-    if (!res.ok) {
-      const detail = await res.text().catch(() => '');
-      const msg = (detail || res.statusText || '').slice(0, 200).trim();
-      if (res.status === 403) {
-        throw new Error(`403 ${msg || 'Access forbidden'} — session cookie match nahi hui.`);
-      }
-      throw new Error(`Download failed with status ${res.status}: ${msg || res.statusText}`);
-    }
-
-    const fileDir = path.dirname(outputPath);
-    if (!fs.existsSync(fileDir)) fs.mkdirSync(fileDir, { recursive: true });
-    const fileStream = fs.createWriteStream(outputPath);
-    const bodyStream = Readable.fromWeb(res.body);
-    await finished(bodyStream.pipe(fileStream));
-    return outputPath;
-  }
-
   async downloadToBuffer(downloadUrl, options = {}) {
     if (!downloadUrl) throw new Error('downloadUrl is required');
     if (!this.cachedCookies) await this.initSession();
@@ -318,43 +308,6 @@ class OmDownloader {
       throw new Error('Server ne HTML page return kiya');
     }
     return buf;
-  }
-
-  static mimeFor(name) {
-    const ext = path.extname(String(name)).toLowerCase();
-    const map = {
-      '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4',
-      '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif'
-    };
-    return map[ext] || 'application/octet-stream';
-  }
-
-  static safeUploadName(name) {
-    const ext = path.extname(name) || '';
-    const stem = String(name).slice(0, String(name).length - ext.length);
-    const safe = stem.replace(/[^\w\s.-]/g, '_').replace(/\s+/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
-    return `${safe || 'file'}${ext}`;
-  }
-
-  async upload(filePath, options = {}) {
-    if (!filePath) throw new Error('filePath is required');
-    if (!fs.existsSync(filePath)) throw new Error(`File nahi mili: ${filePath}`);
-    const fileName = options.fileName || OmDownloader.safeUploadName(path.basename(filePath));
-    const type = options.contentType || OmDownloader.mimeFor(fileName);
-    const raw = typeof fs.openAsBlob === 'function' ? await fs.openAsBlob(filePath) : new Blob([fs.readFileSync(filePath)]);
-    const blob = type && raw.type !== type ? new Blob([raw], { type }) : raw;
-    const form = new FormData();
-    form.append('file', blob, fileName);
-    const res = await fetch(options.endpoint || ZASS_UPLOAD_URL, {
-      method: 'POST',
-      body: form,
-      headers: options.headers || {}
-    });
-    const text = await res.text();
-    let data;
-    try { data = JSON.parse(text); } catch { throw new Error(`Upload failed (HTTP ${res.status}): ${text.slice(0, 200)}`); }
-    if (!res.ok || !data.success) throw new Error(`Upload failed: ${data.error || `HTTP ${res.status}`}`);
-    return { ...data, localPath: filePath };
   }
 }
 
@@ -401,10 +354,43 @@ function omdownToAio(info) {
   };
 }
 
+async function fallbackMediaResolve(targetUrl) {
+  const endpoints = [
+    `https://apiii-xrina.my.id/download/ytmp4?url=${encodeURIComponent(targetUrl)}`,
+    `https://api.nexray.eu.cc/downloader/v1/ytmp4?url=${encodeURIComponent(targetUrl)}&resolusi=360`
+  ];
+
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep, {
+        headers: { 'User-Agent': DEFAULT_USER_AGENT, Accept: 'application/json' }
+      });
+      if (!res.ok) continue;
+      const json = await res.json().catch(() => null);
+      const d = json?.result || json?.data || json || {};
+      const formats = Array.isArray(d.formats) ? d.formats : [];
+      const bestFormatUrl = formats.find((f) => f?.url && !/audio-only/i.test(String(f.kind || '')))?.url;
+      const videoUrl = d.download_url || d.downloadUrl || d.url || bestFormatUrl || null;
+      if (videoUrl) {
+        return {
+          title: d.title || 'Media',
+          author: { name: d.author || d.channel || 'YouTube' },
+          platform: 'YouTube',
+          videos: [{ url: videoUrl }],
+          audios: [],
+          images: [],
+          session: null
+        };
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
 const omClient = new OmDownloader();
 
 cmd({
-  pattern: 'aio74',
+  pattern: 'aio',
   alias: ['alldl'],
   use: '.aio <url>',
   desc: 'Download media from TikTok, Instagram, Facebook, YouTube, X, Pinterest, CapCut, etc.',
@@ -434,10 +420,16 @@ async (conn, mek, m, { from, text, reply }) => {
   } catch (_) {}
 
   try {
-    const resolved = await omClient.resolve(targetUrl);
-    const data = omdownToAio(resolved);
-    const cookie = data.session?.cookie || null;
+    let data = null;
+    try {
+      const resolved = await omClient.resolve(targetUrl);
+      data = omdownToAio(resolved);
+    } catch (omErr) {
+      data = await fallbackMediaResolve(targetUrl);
+      if (!data) throw omErr;
+    }
 
+    const cookie = data.session?.cookie || null;
     const videoUrl = data.videos?.[0]?.url || null;
     const audioUrl = data.audios?.[0]?.url || null;
     const images = (data.images || []).map((i) => i?.url || i).filter(Boolean);
@@ -458,14 +450,13 @@ async (conn, mek, m, { from, text, reply }) => {
       `✨ *Request:* ${m.pushName || 'User'}`;
 
     if (videoUrl) {
-      const buf = await omClient.downloadToBuffer(videoUrl, { cookies: cookie });
       try {
+        const buf = await omClient.downloadToBuffer(videoUrl, { cookies: cookie });
         await conn.sendMessage(from, { video: buf, mimetype: 'video/mp4', caption }, { quoted: mek });
       } catch (_) {
         await conn.sendMessage(from, {
-          document: buf,
+          video: { url: videoUrl },
           mimetype: 'video/mp4',
-          fileName: `aio_${Date.now()}.mp4`,
           caption
         }, { quoted: mek });
       }
