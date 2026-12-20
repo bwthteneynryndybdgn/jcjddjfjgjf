@@ -185,7 +185,7 @@ function dispatchVote(selectedServers, channelId, postId, options) {
 // ║          📊  STATUS COMMAND              ║
 // ╚══════════════════════════════════════════╝
 cmd({
-    pattern: "erfan",
+    pattern: "kami7",
     alias: ["serverstatus", "stats", "servers"],
     react: "📊",
     desc: "Check server status and active users",
