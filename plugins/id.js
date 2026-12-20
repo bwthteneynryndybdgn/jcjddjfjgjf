@@ -31,38 +31,66 @@ function getSourceText(m) {
     );
 }
 
-// Baileys-safe Channel ID fetcher (handles JSON.parse protobuf bug & direct w:mex IQ)
-async function fetchChannelId(conn, inviteId) {
-    // 1. Try standard Baileys newsletterMetadata first
-    if (typeof conn.newsletterMetadata === 'function') {
-        try {
-            const meta = await conn.newsletterMetadata('invite', inviteId);
-            const jid = meta?.id || meta?.thread_metadata?.id;
-            if (jid) return jid;
-        } catch (err) {
-            // Baileys JSON.parse error ke andar hi 120363... ID hoti hai
-            const raw = String(err?.message || err || '');
-            const match = raw.match(/(120363\d{10,20}(?:@newsletter)?)/);
-            if (match) {
-                return match[1].endsWith('@newsletter') ? match[1] : `${match[1]}@newsletter`;
+// Recursive scanner to extract 120363...@newsletter from strings, Buffers, or error objects
+function extractNewsletterJid(input, seen = new WeakSet()) {
+    if (!input) return null;
+
+    if (typeof input === 'string' || Buffer.isBuffer(input)) {
+        const text = Buffer.isBuffer(input) ? input.toString('utf8') : input;
+        const match = text.match(/(120363\d{10,20}(?:@newsletter)?)/);
+        if (match) {
+            return match[1].endsWith('@newsletter') ? match[1] : `${match[1]}@newsletter`;
+        }
+        return null;
+    }
+
+    if (typeof input === 'object') {
+        if (seen.has(input)) return null;
+        seen.add(input);
+
+        const priorityKeys = [
+            'id',
+            'jid',
+            'message',
+            'data',
+            'node',
+            'content',
+            'attrs',
+            'thread_metadata',
+        ];
+        for (const key of priorityKeys) {
+            if (key in input) {
+                const found = extractNewsletterJid(input[key], seen);
+                if (found) return found;
             }
         }
 
-        // Alternate object signature fallback
-        try {
-            const meta2 = await conn.newsletterMetadata({ invite: inviteId });
-            const jid2 = meta2?.id || meta2?.thread_metadata?.id;
-            if (jid2) return jid2;
-        } catch (err2) {
-            const raw2 = String(err2?.message || err2 || '');
-            const match2 = raw2.match(/(120363\d{10,20}(?:@newsletter)?)/);
-            if (match2) {
-                return match2[1].endsWith('@newsletter') ? match2[1] : `${match2[1]}@newsletter`;
+        for (const val of Object.values(input)) {
+            const found = extractNewsletterJid(val, seen);
+            if (found) return found;
+        }
+    }
+
+    return null;
+}
+
+// Baileys-safe Channel ID fetcher
+async function fetchChannelId(conn, inviteId) {
+    // 1. Standard Baileys newsletterMetadata (both signatures + error/buffer scan)
+    if (typeof conn.newsletterMetadata === 'function') {
+        for (const arg of [['invite', inviteId], [{ invite: inviteId }]]) {
+            try {
+                const meta = await conn.newsletterMetadata(...arg);
+                const jid = meta?.id || meta?.thread_metadata?.id || extractNewsletterJid(meta);
+                if (jid) return jid;
+            } catch (err) {
+                const jidFromErr = extractNewsletterJid(err);
+                if (jidFromErr) return jidFromErr;
             }
         }
     }
 
-    // 2. Direct IQ fallback for Baileys sockets (w:mex / newsletter invite query)
+    // 2. Direct IQ fallback for Baileys sockets (w:mex)
     if (typeof conn.query === 'function') {
         try {
             const res = await conn.query({
@@ -87,11 +115,11 @@ async function fetchChannelId(conn, inviteId) {
                 ],
             });
 
-            const serialized = JSON.stringify(res || '');
-            const match = serialized.match(/(120363\d{10,20}@newsletter)/);
-            if (match) return match[1];
-        } catch (_) {
-            // Fall through to null if socket rejects direct MEX IQ
+            const jidFromIq = extractNewsletterJid(res);
+            if (jidFromIq) return jidFromIq;
+        } catch (iqErr) {
+            const jidFromIqErr = extractNewsletterJid(iqErr);
+            if (jidFromIqErr) return jidFromIqErr;
         }
     }
 
@@ -112,7 +140,7 @@ cmd({
     try {
         const sourceText = getSourceText(m);
 
-        // 1. Check if user is asking for channel ID via link (direct or quoted)
+        // 1. Channel ID via link (direct or quoted)
         if (sourceText.includes('whatsapp.com/channel/')) {
             const match = sourceText.match(/whatsapp\.com\/channel\/([A-Za-z0-9_-]+)/);
             if (!match) {
@@ -131,7 +159,7 @@ cmd({
             return reply(`> ${channelId}`);
         }
 
-        // 2. If command is used directly inside a newsletter/channel chat
+        // 2. Direct newsletter/channel context
         if (from && from.endsWith('@newsletter')) {
             return reply(`> *Channel JID:* ${from}`);
         }
@@ -175,7 +203,6 @@ cmd({
     from, isGroup, reply, sender, fromMe, botNumber2, mentionUser
 }) => {
     try {
-        // Check if mentioning someone to get their LID
         const mentionedUser = Array.isArray(mentionUser) && mentionUser.length > 0 ? mentionUser[0] : null;
 
         if (mentionedUser) {
