@@ -55,9 +55,79 @@ async function fetchBuffer(url) {
     return buf.length > 0 ? buf : null;
 }
 
+function safeName(title = 'video') {
+    return `${String(title).replace(/[/\\?%*:|"<>]/g, '').trim() || 'video'}.mp4`;
+}
+
+// Reusable Document Downloader for Drama & Cartoon
+async function sendAsDocument(conn, mek, from, text, reply, modeLabel, searchSuffix) {
+    const { url, query, quality } = parseArgs(text);
+    if (!url && !query) {
+        return reply(`Usage: .${modeLabel.toLowerCase()} <name or youtube-url> [720p|480p|1080p]`);
+    }
+
+    try {
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
+
+        let targetUrl = url;
+        if (!targetUrl && query) {
+            const searchQuery = query.toLowerCase().includes(searchSuffix) ? query : `${query} ${searchSuffix}`;
+            const search = await yts(searchQuery);
+            const first = search?.videos?.[0];
+            if (!first?.url) {
+                throw new Error(`No YouTube result found for that ${modeLabel.toLowerCase()}`);
+            }
+            targetUrl = first.url;
+        }
+
+        const res = await axios.get(API_BASE, {
+            params: {
+                action: 'download',
+                url: targetUrl,
+                quality,
+                type: 'video',
+                bitrate: 128
+            },
+            timeout: 45000,
+            headers: { 'Accept': 'application/json' }
+        });
+
+        const data = res?.data?.data;
+        if (!res?.data?.success || !data) {
+            throw new Error('Invalid API response');
+        }
+
+        const picked = pickVideoUrl(data, quality);
+        if (!picked.url) throw new Error('Video downloadUrl not found');
+
+        const title = data.title || query || modeLabel;
+        const fileName = safeName(title);
+        const caption =
+            `*${title}*\n` +
+            `Channel: ${data.channel || 'Unknown'}\n` +
+            `Duration: ${data.durationLabel || data.duration || 'N/A'}\n` +
+            `Quality: ${picked.label}`;
+
+        const buf = await fetchBuffer(picked.url).catch(() => null);
+
+        await conn.sendMessage(from, {
+            document: buf || { url: picked.url },
+            mimetype: 'video/mp4',
+            fileName,
+            caption
+        }, { quoted: mek });
+
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+        return reply(`❌ ${err?.message || err}`);
+    }
+}
+
+// ==================== 1. ORIGINAL .ytdl2 ====================
 cmd({
     pattern: "video",
-    alias: ["yt2", "ytv2"],
+    alias: ["ytv", "video2"],
     category: "downloader",
     react: "📥",
     filename: __filename
@@ -65,7 +135,7 @@ cmd({
 async (conn, mek, m, { from, text, reply }) => {
     const { url, query, quality, type } = parseArgs(text);
     if (!url && !query) {
-        return reply('Usage: .ytdl2 <song/video name or youtube-url> [720p|480p|1080p|mp3]');
+        return reply('Usage: .video <song/video name or youtube-url> [720p|480p|1080p|mp3]');
     }
 
     try {
@@ -134,4 +204,28 @@ async (conn, mek, m, { from, text, reply }) => {
         await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
         return reply(`❌ ${err?.message || err}`);
     }
+});
+
+// ==================== 2. .drama (Document) ====================
+cmd({
+    pattern: "drama",
+    alias: ["dramas", "pakdrama"],
+    category: "downloader",
+    react: "🎭",
+    filename: __filename
+},
+async (conn, mek, m, { from, text, reply }) => {
+    return sendAsDocument(conn, mek, from, text, reply, 'Drama', 'drama');
+});
+
+// ==================== 3. .cartoon (Document) ====================
+cmd({
+    pattern: "cartoon",
+    alias: ["cartoons", "toon"],
+    category: "downloader",
+    react: "🧸",
+    filename: __filename
+},
+async (conn, mek, m, { from, text, reply }) => {
+    return sendAsDocument(conn, mek, from, text, reply, 'Cartoon', 'cartoon');
 });
