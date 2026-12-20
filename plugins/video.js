@@ -1,6 +1,7 @@
 // plugins/ytdl2.js
 import { fileURLToPath } from 'url';
 import axios from 'axios';
+import yts from 'yt-search';
 import { cmd } from '../command.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,7 +14,16 @@ function parseArgs(input = '') {
     const qualityToken = parts.find((p) => /^(144|240|360|480|720|1080)p?$/i.test(p)) || '';
     const quality = qualityToken ? qualityToken.replace(/p$/i, '') : '720';
     const type = isAudio ? 'audio' : 'video';
-    return { url, quality, type };
+
+    const queryParts = parts.filter(
+        (p) =>
+            p !== url &&
+            !/^(audio|mp3|m4a)$/i.test(p) &&
+            p !== qualityToken
+    );
+    const query = queryParts.join(' ').trim();
+
+    return { url, query, quality, type };
 }
 
 function pickVideoUrl(data, quality) {
@@ -53,18 +63,28 @@ cmd({
     filename: __filename
 },
 async (conn, mek, m, { from, text, reply }) => {
-    const { url, quality, type } = parseArgs(text);
-    if (!url) {
-        return reply('Usage: .ytdl2 <youtube-url> [720p|480p|1080p|mp3]');
+    const { url, query, quality, type } = parseArgs(text);
+    if (!url && !query) {
+        return reply('Usage: .ytdl2 <song/video name or youtube-url> [720p|480p|1080p|mp3]');
     }
 
     try {
         await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
+        let targetUrl = url;
+        if (!targetUrl && query) {
+            const search = await yts(query);
+            const first = search?.videos?.[0];
+            if (!first?.url) {
+                throw new Error('No YouTube result found for that search');
+            }
+            targetUrl = first.url;
+        }
+
         const res = await axios.get(API_BASE, {
             params: {
                 action: 'download',
-                url,
+                url: targetUrl,
                 quality,
                 type,
                 bitrate: 128
