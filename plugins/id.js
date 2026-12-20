@@ -1,6 +1,6 @@
 // DR KAMRAN
 
-import { cmd } from '../command.js'; // .js extension zaroori ho sakti hai ESM mein
+import { cmd } from '../command.js'; // .js extension zaroori hai ESM mein
 
 // lid to pn function
 async function lidToPhone(conn, lid) {
@@ -17,7 +17,7 @@ async function lidToPhone(conn, lid) {
 
 // cleanPn
 function cleanPN(pn) {
-    return pn.split(':')[0];
+    return (pn || '').split(':')[0];
 }
 
 // Helper to get text from message or quoted message
@@ -31,7 +31,74 @@ function getSourceText(m) {
     );
 }
 
-// ID COMMAND (Updated with reliable channel metadata fetch)
+// Baileys-safe Channel ID fetcher (handles JSON.parse protobuf bug & direct w:mex IQ)
+async function fetchChannelId(conn, inviteId) {
+    // 1. Try standard Baileys newsletterMetadata first
+    if (typeof conn.newsletterMetadata === 'function') {
+        try {
+            const meta = await conn.newsletterMetadata('invite', inviteId);
+            const jid = meta?.id || meta?.thread_metadata?.id;
+            if (jid) return jid;
+        } catch (err) {
+            // Baileys JSON.parse error ke andar hi 120363... ID hoti hai
+            const raw = String(err?.message || err || '');
+            const match = raw.match(/(120363\d{10,20}(?:@newsletter)?)/);
+            if (match) {
+                return match[1].endsWith('@newsletter') ? match[1] : `${match[1]}@newsletter`;
+            }
+        }
+
+        // Alternate object signature fallback
+        try {
+            const meta2 = await conn.newsletterMetadata({ invite: inviteId });
+            const jid2 = meta2?.id || meta2?.thread_metadata?.id;
+            if (jid2) return jid2;
+        } catch (err2) {
+            const raw2 = String(err2?.message || err2 || '');
+            const match2 = raw2.match(/(120363\d{10,20}(?:@newsletter)?)/);
+            if (match2) {
+                return match2[1].endsWith('@newsletter') ? match2[1] : `${match2[1]}@newsletter`;
+            }
+        }
+    }
+
+    // 2. Direct IQ fallback for Baileys sockets (w:mex / newsletter invite query)
+    if (typeof conn.query === 'function') {
+        try {
+            const res = await conn.query({
+                tag: 'iq',
+                attrs: {
+                    to: '@s.whatsapp.net',
+                    type: 'get',
+                    xmlns: 'w:mex',
+                },
+                content: [
+                    {
+                        tag: 'query',
+                        attrs: { query_id: '6620195908089573' },
+                        content: Buffer.from(
+                            JSON.stringify({
+                                variables: {
+                                    input: { key: inviteId, type: 'INVITE', view_role: 'GUEST' },
+                                },
+                            })
+                        ),
+                    },
+                ],
+            });
+
+            const serialized = JSON.stringify(res || '');
+            const match = serialized.match(/(120363\d{10,20}@newsletter)/);
+            if (match) return match[1];
+        } catch (_) {
+            // Fall through to null if socket rejects direct MEX IQ
+        }
+    }
+
+    return null;
+}
+
+// ID COMMAND: Get chat, user, group, or channel ID
 cmd({
     pattern: "id",
     alias: ["chatid", "jid", "gjid", "channelid", "newsletter", "cid"],
@@ -55,26 +122,8 @@ cmd({
             }
 
             const inviteId = match[1];
+            const channelId = await fetchChannelId(conn, inviteId);
 
-            if (typeof conn.newsletterMetadata !== 'function') {
-                return reply("❌ This Baileys/socket version does not support `newsletterMetadata`.");
-            }
-
-            let metadata = null;
-            try {
-                metadata = await conn.newsletterMetadata("invite", inviteId);
-            } catch (e1) {
-                try {
-                    metadata = await conn.newsletterMetadata({ invite: inviteId });
-                } catch (e2) {
-                    console.error("Channel Metadata Error:", e1, e2);
-                    return reply(
-                        `❌ Failed to fetch channel metadata.\n• Reason: ${e1?.message || "Unknown error"}`
-                    );
-                }
-            }
-
-            const channelId = metadata?.id || metadata?.thread_metadata?.id;
             if (!channelId) {
                 return reply("❌ Channel not found or inaccessible.");
             }
