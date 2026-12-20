@@ -1,213 +1,117 @@
+// plugins/ytdl2.js
 import { fileURLToPath } from 'url';
-import { cmd } from '../command.js';
 import axios from 'axios';
-import yts from 'yt-search';
+import { cmd } from '../command.js';
 
 const __filename = fileURLToPath(import.meta.url);
+const API_BASE = 'https://api.omegatech.app/api/download/YouTube';
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-const XRINA_BASE = 'https://apiii-xrina.my.id/download/ytmp4';
-
-const fmtSize = (s) => {
-    if (!s) return '-';
-    return String(s).replace(/^≈\s*/, '');
-};
-
-async function fetchYtmp4(url) {
-    const res = await axios.get(XRINA_BASE, {
-        params: { url },
-        timeout: 40000,
-        headers: { 'User-Agent': UA, 'Accept': 'application/json' },
-        validateStatus: () => true
-    });
-
-    if (res.status !== 200 || !res.data) {
-        throw new Error(`API error (HTTP ${res.status})`);
-    }
-
-    const j = res.data;
-    if (j.status === false || j.success === false || j.error) {
-        throw new Error(j.message || j.error || 'API ne error return kiya');
-    }
-
-    const d = j.data || j.result || j;
-    if (!d || (!d.download_url && !d.url && !Array.isArray(d.formats))) {
-        throw new Error('Video download link API response mein nahi mila');
-    }
-
-    return d;
+function parseArgs(input = '') {
+    const parts = String(input || '').trim().split(/\s+/).filter(Boolean);
+    const url = parts.find((p) => /^https?:\/\//i.test(p)) || '';
+    const isAudio = parts.some((p) => /^(audio|mp3|m4a)$/i.test(p));
+    const qualityToken = parts.find((p) => /^(144|240|360|480|720|1080)p?$/i.test(p)) || '';
+    const quality = qualityToken ? qualityToken.replace(/p$/i, '') : '720';
+    const type = isAudio ? 'audio' : 'video';
+    return { url, quality, type };
 }
 
-function pickFormat(data, quality) {
-    const formats = Array.isArray(data.formats) ? data.formats : [];
+function pickVideoUrl(data, quality) {
+    const formats = Array.isArray(data?.videoFormats) ? data.videoFormats : [];
+    const exact = formats.find(
+        (f) => String(f?.quality || f?.height || '') === String(quality) && typeof f?.downloadUrl === 'string' && f.downloadUrl
+    );
+    if (exact) return { url: exact.downloadUrl, label: exact.label || `${quality}p` };
 
-    const videos = formats.filter((f) => {
-        if (!f || !f.url) return false;
-        const kind = String(f.kind || '').toLowerCase();
-        return kind !== 'audio-only';
-    });
-
-    if (quality) {
-        const q = String(quality).toLowerCase().replace(/p$/, '');
-        const byLabel = videos.find((f) => String(f.label || '').toLowerCase().includes(`${q}p`));
-        if (byLabel) return byLabel;
+    if (data?.video?.downloadUrl) {
+        return { url: data.video.downloadUrl, label: data.video.label || '720p' };
     }
 
-    const mp4 = videos.find((f) => /mp4/i.test(f.label || ''));
-    if (mp4) return mp4;
+    const fallback = formats.find((f) => typeof f?.downloadUrl === 'string' && f.downloadUrl);
+    if (fallback) return { url: fallback.downloadUrl, label: fallback.label || 'MP4' };
 
-    if (videos[0]) return videos[0];
-
-    const directUrl = data.download_url || data.url || data.link;
-    if (directUrl) {
-        return {
-            url: directUrl,
-            label: data.quality || 'MP4',
-            size: data.size || '-'
-        };
-    }
-
-    return null;
+    return { url: null, label: null };
 }
 
-function buildFormatsText(data) {
-    const formats = Array.isArray(data.formats) ? data.formats : [];
-    const videos = formats.filter((f) => f && f.url && String(f.kind || '').toLowerCase() !== 'audio-only');
-
-    if (!videos.length) return '';
-
-    const lines = ['', '📦 *Available Qualities:*'];
-    videos.slice(0, 8).forEach((f) => {
-        lines.push(`• ${f.label || '-'}`);
+async function fetchBuffer(url) {
+    const res = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 120000,
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity,
+        headers: { 'User-Agent': 'Mozilla/5.0' }
     });
-    if (videos.length > 8) lines.push(`• ... aur ${videos.length - 8} mazeed`);
-    lines.push('', `_Example:_ \`.ytmp4 <url> 720\``);
-    return lines.join('\n');
+    const buf = Buffer.from(res.data);
+    return buf.length > 0 ? buf : null;
 }
 
 cmd({
     pattern: "video",
-    alias: ["ytv", "ytmp4api"],
-    use: '.ytmp4 <youtube link or search> [quality]',
-    desc: "Download YouTube MP4 video with quality selection via Xrina API",
+    alias: ["yt2", "ytv2"],
     category: "downloader",
-    react: "🎬",
+    react: "📥",
     filename: __filename
 },
 async (conn, mek, m, { from, text, reply }) => {
+    const { url, quality, type } = parseArgs(text);
+    if (!url) {
+        return reply('Usage: .ytdl2 <youtube-url> [720p|480p|1080p|mp3]');
+    }
+
     try {
-        const rawText = String(text || '').trim();
-        if (!rawText) {
-            return reply(
-                `🎬 *KAMRAN-MD YTMP4 DOWNLOADER*\n\n` +
-                `📌 *Usage:*\n` +
-                `• .ytmp4 <link or name> [quality]\n` +
-                `💡 *Examples:*\n` +
-                `• .ytmp4 https://youtu.be/xxxx\n` +
-                `• .ytmp4 https://youtu.be/xxxx 720`
-            );
-        }
+        await conn.sendMessage(from, { react: { text: "⏳", key: mek.key } });
 
-        const parts = rawText.split(/\s+/);
-        let targetUrl = parts[0];
-        let qualityArg = null;
-        let ytMeta = null;
+        const res = await axios.get(API_BASE, {
+            params: {
+                action: 'download',
+                url,
+                quality,
+                type,
+                bitrate: 128
+            },
+            timeout: 45000,
+            headers: { 'Accept': 'application/json' }
+        });
 
-        if (/^https?:\/\//i.test(targetUrl)) {
-            if (!/youtube\.com|youtu\.be/i.test(targetUrl)) {
-                return reply('❌ *Invalid Link:* Baraye meharbani sahi YouTube ya Shorts link dein.');
-            }
-            qualityArg = parts[1] || null;
-        } else {
-            const lastPart = parts[parts.length - 1];
-            const hasQuality = parts.length > 1 && /^\d{3,4}p?$/i.test(lastPart);
-            const searchQuery = hasQuality ? parts.slice(0, -1).join(' ') : rawText;
-            qualityArg = hasQuality ? lastPart : null;
-
-            const searchRes = await yts(searchQuery);
-            ytMeta = searchRes?.videos?.[0] || null;
-            if (!ytMeta?.url) {
-                return reply('❌ Is naam se koyi YouTube video nahi mili.');
-            }
-            targetUrl = ytMeta.url;
-        }
-
-        try { await conn.sendMessage(from, { react: { text: '⏳', key: mek.key } }); } catch (_) {}
-
-        let waitMsg = null;
-        try {
-            waitMsg = await conn.sendMessage(
-                from,
-                { text: '> *KAMRAN-MD YTMP4* 🎬\n\n_Video process ho rahi hai, barae meharbani intezar karein..._' },
-                { quoted: mek }
-            );
-        } catch (_) {}
-
-        const data = await fetchYtmp4(targetUrl);
-        const chosen = pickFormat(data, qualityArg);
-
-        if (!chosen || !chosen.url) {
-            throw new Error('Video format available nahi hai');
-        }
-
-        const title = data.title || ytMeta?.title || 'YouTube Video';
-        const safeTitle = String(title).replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 60) || 'video';
-        const isWebm = /webm/i.test(chosen.label || '') || /webm/i.test(chosen.url || '');
-        const ext = isWebm ? 'webm' : 'mp4';
-        const mimetype = isWebm ? 'video/webm' : 'video/mp4';
-        const thumbnail = data.thumbnail || ytMeta?.thumbnail || ytMeta?.image || '';
-        const formatsText = buildFormatsText(data);
-
-        if (waitMsg?.key?.id) {
-            try { await conn.sendMessage(from, { delete: waitMsg.key }); } catch (_) {}
+        const data = res?.data?.data;
+        if (!res?.data?.success || !data) {
+            throw new Error('Invalid API response');
         }
 
         const caption =
-            `🎬 *KAMRAN-MD YTMP4 DOWNLOADER*\n\n` +
-            `📌 *Title:* ${title}\n` +
-            `📺 *Quality:* ${chosen.label || '-'}\n` +
-            `📦 *Size:* ${fmtSize(chosen.size)}\n` +
-            `✨ *Requested by:* ${m.pushName || 'User'}` +
-            formatsText;
+            `*${data.title || 'YouTube Media'}*\n` +
+            `Channel: ${data.channel || 'Unknown'}\n` +
+            `Duration: ${data.durationLabel || data.duration || 'N/A'}`;
 
-        if (thumbnail) {
-            try {
-                await conn.sendMessage(from, { image: { url: thumbnail }, caption }, { quoted: mek });
-            } catch (_) {}
-        }
+        if (type === 'audio') {
+            const audioUrl = data?.audio?.mp3?.downloadUrl || data?.audio?.m4a?.downloadUrl;
+            if (!audioUrl) throw new Error('Audio downloadUrl not found');
 
-        try {
+            const isM4a = !data?.audio?.mp3?.downloadUrl && Boolean(data?.audio?.m4a?.downloadUrl);
+            const mime = isM4a ? 'audio/mp4' : 'audio/mpeg';
+            const buf = await fetchBuffer(audioUrl).catch(() => null);
+
             await conn.sendMessage(from, {
-                video: { url: chosen.url },
-                caption,
-                fileName: `${safeTitle}.${ext}`,
-                mimetype
+                audio: buf || { url: audioUrl },
+                mimetype: mime,
+                ptt: false
             }, { quoted: mek });
-        } catch (_) {
-            try {
-                await conn.sendMessage(from, {
-                    document: { url: chosen.url },
-                    fileName: `${safeTitle}.${ext}`,
-                    mimetype,
-                    caption
-                }, { quoted: mek });
-            } catch (e2) {
-                const fallback = data.download_url || data.url || (data.formats?.[0]?.url);
-                if (fallback) {
-                    await conn.sendMessage(from, {
-                        text: `${caption}\n\n📥 *Direct Link:*\n${fallback}`
-                    }, { quoted: mek });
-                } else {
-                    throw e2;
-                }
-            }
+        } else {
+            const picked = pickVideoUrl(data, quality);
+            if (!picked.url) throw new Error('Video downloadUrl not found');
+
+            const buf = await fetchBuffer(picked.url).catch(() => null);
+
+            await conn.sendMessage(from, {
+                video: buf || { url: picked.url },
+                mimetype: 'video/mp4',
+                caption: `${caption}\nQuality: ${picked.label}`
+            }, { quoted: mek });
         }
 
-        try { await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }); } catch (_) {}
-
-    } catch (e) {
-        console.error('[YTMP4 ERROR]', e);
-        try { await conn.sendMessage(from, { react: { text: '❌', key: mek.key } }); } catch (_) {}
-        return reply(`❌ *YTMP4 Failed:*\n${e.message || 'Server error'}`);
+        await conn.sendMessage(from, { react: { text: "✅", key: mek.key } });
+    } catch (err) {
+        await conn.sendMessage(from, { react: { text: "❌", key: mek.key } });
+        return reply(`❌ ${err?.message || err}`);
     }
 });
