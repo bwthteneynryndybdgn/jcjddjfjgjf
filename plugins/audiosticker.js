@@ -8,7 +8,7 @@ import os from 'os';
 import * as baileys from 'baileys';
 import sharp from 'sharp';
 import webpmux from 'node-webpmux';
-import { cmd } from '../../command.js';
+import { cmd } from '../command.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const { prepareWAMessageMedia, normalizeMessageContent, downloadMediaMessage } = baileys;
