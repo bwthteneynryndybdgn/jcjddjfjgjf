@@ -210,8 +210,8 @@ cmd({
 
 // ==================== CHREACT COMMAND ====================
 cmd({
-    pattern: "chreact",
-    alias: ["channelreact", "react", "rp"],
+    pattern: "hdsjgsdj",
+    alias: ["hsdhnb", "gdsjb", "rhffg"],
     react: "🎯",
     desc: "React to WhatsApp channel post",
     category: "group",
