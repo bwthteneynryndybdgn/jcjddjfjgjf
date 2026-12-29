@@ -1,263 +1,252 @@
-// plugins/allindown.js
+// plugins/ytsave.js
 import { fileURLToPath } from 'url';
-import axios from 'axios';
+import { spawn } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import yts from 'yt-search';
 import { cmd } from '../command.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
-const BASE_URL = 'https://rizzuy.web.id';
-const EP_INFO = `${BASE_URL}/api/tools/downloader/info`;
-const EP_SEARCH = `${BASE_URL}/api/tools/downloader/search`;
-const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Mobile Safari/537.36';
-
-const RATE_INFO_MS = 5500;
-const RATE_SEARCH_MS = 2000;
-let lastInfoAt = 0;
-let lastSearchAt = 0;
-
-const SEARCH_SOURCES = ['spotify', 'youtube', 'applemusic', 'tiktok', 'sfile'];
-
-function buildHeaders() {
-    return {
-        'user-agent': UA,
-        'accept': '*/*',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/json',
-        'origin': BASE_URL,
-        'referer': `${BASE_URL}/tools/alldownloader`,
-        'sec-ch-ua': '"Google Chrome";v="161", "Chromium";v="161", "Not;A=Brand";v="24"',
-        'sec-ch-ua-mobile': '?1',
-        'sec-ch-ua-platform': '"Android"',
-        'sec-fetch-site': 'same-origin',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-dest': 'empty',
-    };
+function extractVideoId(input = '') {
+    const text = String(input || '').trim();
+    const m =
+        text.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/|music\.youtube\.com\/watch\?[^#]*v=)([A-Za-z0-9_-]{11})/i) ||
+        text.match(/^([A-Za-z0-9_-]{11})$/);
+    return m ? m[1] : '';
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function runYtDlp(args, timeoutMs = 300000) {
+    return new Promise((resolve, reject) => {
+        const attempts = [
+            ['yt-dlp', args],
+            ['python3', ['-m', 'yt_dlp', ...args]]
+        ];
 
-async function throttleInfo() {
-    const elapsed = Date.now() - lastInfoAt;
-    if (elapsed < RATE_INFO_MS) await sleep(RATE_INFO_MS - elapsed);
-    lastInfoAt = Date.now();
-}
+        const run = (index) => {
+            if (index >= attempts.length) {
+                return reject(new Error('yt-dlp not found. Install it with: pip install yt-dlp'));
+            }
 
-async function throttleSearch() {
-    const elapsed = Date.now() - lastSearchAt;
-    if (elapsed < RATE_SEARCH_MS) await sleep(RATE_SEARCH_MS - elapsed);
-    lastSearchAt = Date.now();
-}
+            const child = spawn(attempts[index][0], attempts[index][1]);
+            let stdout = '';
+            let stderr = '';
+            let settled = false;
 
-function decodeForceDownloadUrl(forceUrl) {
-    try {
-        const u = new URL(forceUrl);
-        const b64 = u.searchParams.get('url');
-        if (!b64) return null;
-        return Buffer.from(b64, 'base64').toString('utf8');
-    } catch {
-        return null;
-    }
-}
+            const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                child.kill();
+                reject(new Error('yt-dlp timeout'));
+            }, timeoutMs);
 
-function extractDirectUrls(data) {
-    if (!Array.isArray(data?.options)) return [];
-    return data.options
-        .filter((o) => o?.directUrl)
-        .map((o) => ({
-            id: o.id,
-            kind: o.kind,
-            label: o.label,
-            ext: o.ext,
-            directUrl: o.directUrl,
-            decodedCdnUrl: decodeForceDownloadUrl(o.directUrl),
-        }));
-}
+            child.stdout.on('data', (c) => { stdout += c; });
+            child.stderr.on('data', (c) => { stderr += c; });
 
-async function fetchInfo(url) {
-    await throttleInfo();
-    const res = await axios.post(
-        EP_INFO,
-        { url },
-        { headers: buildHeaders(), validateStatus: () => true, timeout: 40000 }
-    );
+            child.on('error', () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                run(index + 1);
+            });
 
-    const body = res?.data;
-    if (!body?.ok) {
-        throw new Error(body?.error || `Info failed (HTTP ${res.status})`);
-    }
+            child.on('close', (code) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
 
-    const data = body.data || {};
-    return {
-        ...data,
-        directUrls: extractDirectUrls(data),
-    };
-}
+                if (code === 0) return resolve(stdout);
+                if (/No module named|not found/i.test(stderr) && index + 1 < attempts.length) {
+                    return run(index + 1);
+                }
+                const line = stderr.split('\n').map((x) => x.trim()).filter(Boolean).pop() || 'yt-dlp failed';
+                reject(new Error(line.replace(/^ERROR:\s*/i, '').slice(0, 300)));
+            });
+        };
 
-async function fetchSearch(query, source = 'spotify') {
-    const src = SEARCH_SOURCES.includes(source) ? source : 'spotify';
-    await throttleSearch();
-    const res = await axios.post(
-        EP_SEARCH,
-        { query, source: src },
-        { headers: buildHeaders(), validateStatus: () => true, timeout: 30000 }
-    );
-
-    const body = res?.data;
-    if (!body?.ok) {
-        throw new Error(body?.error || `Search failed (HTTP ${res.status})`);
-    }
-
-    return {
-        source: body.data?.source || src,
-        results: Array.isArray(body.data?.results) ? body.data.results : [],
-    };
-}
-
-async function fetchBuffer(url) {
-    const res = await axios.get(url, {
-        responseType: 'arraybuffer',
-        timeout: 120000,
-        maxContentLength: Infinity,
-        maxBodyLength: Infinity,
-        headers: { 'User-Agent': UA },
+        run(0);
     });
-    const buf = Buffer.from(res.data);
-    return buf.length > 0 ? buf : null;
 }
 
-function parseInput(rawText = '') {
+async function resolveVideoId(input = '') {
+    const directId = extractVideoId(input);
+    if (directId) return directId;
+
+    const query = String(input || '').trim();
+    if (!query) return '';
+
+    const res = await yts(query);
+    const first = res?.videos?.[0];
+    return first?.videoId || extractVideoId(first?.url || '');
+}
+
+async function getYtInfo(id) {
+    const url = `https://www.youtube.com/watch?v=${id}`;
+    const out = await runYtDlp(['-J', '--no-playlist', '--no-warnings', url], 120000);
+    return JSON.parse(out);
+}
+
+function getQualities(data) {
+    const heights = new Set();
+    for (const f of data?.formats || []) {
+        if (f.vcodec && f.vcodec !== 'none' && f.height) heights.add(Number(f.height));
+    }
+    return [...heights].sort((a, b) => b - a);
+}
+
+async function downloadWithYtDlp(id, kind, quality = 720, bitrate = 192) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ytsave-'));
+    const url = `https://www.youtube.com/watch?v=${id}`;
+
+    try {
+        const template = path.join(tmpDir, '%(title).80s.%(ext)s');
+        let args;
+
+        if (kind === 'mp4') {
+            args = [
+                '--no-playlist', '--no-warnings',
+                '-f', `bv*[height<=${quality}][ext=mp4][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=${quality}][ext=mp4]+ba[ext=m4a]/b[height<=${quality}][ext=mp4]/bv*[height<=${quality}]+ba/b`,
+                '--merge-output-format', 'mp4',
+                '-o', template, url
+            ];
+        } else if (kind === 'mp3') {
+            args = [
+                '--no-playlist', '--no-warnings',
+                '-x', '--audio-format', 'mp3',
+                '--audio-quality', `${bitrate}K`,
+                '-o', template, url
+            ];
+        } else {
+            args = [
+                '--no-playlist', '--no-warnings',
+                '-f', 'ba[ext=m4a]/ba',
+                '-o', template, url
+            ];
+        }
+
+        await runYtDlp(args);
+
+        const files = fs.readdirSync(tmpDir)
+            .map((f) => path.join(tmpDir, f))
+            .filter((f) => fs.statSync(f).size > 0);
+
+        if (!files.length) throw new Error('Downloaded file is empty.');
+
+        const made = files[0];
+        const buffer = fs.readFileSync(made);
+        const ext = path.extname(made).slice(1).toLowerCase() || (kind === 'mp4' ? 'mp4' : kind);
+        return { buffer, ext, fileName: path.basename(made) };
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+}
+
+function parseYtsaveArgs(rawText = '') {
     const parts = String(rawText || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return { mode: 'help' };
 
-    const cmdName = parts[0].toLowerCase();
-    if (cmdName === 'decode' && parts[1]) {
-        return { mode: 'decode', url: parts[1] };
-    }
-    if (cmdName === 'info' && parts[1]) {
-        return { mode: 'info', url: parts[1] };
-    }
-    if (/^https?:\/\//i.test(cmdName)) {
-        return { mode: 'info', url: cmdName };
-    }
-    if (cmdName === 'multi' || cmdName === 'search-multi') {
-        const query = parts.slice(1).join(' ').trim();
-        return { mode: 'multi', query };
-    }
-    if (cmdName === 'search') {
-        const last = parts[parts.length - 1]?.toLowerCase();
-        const hasSource = SEARCH_SOURCES.includes(last) && parts.length > 2;
-        const source = hasSource ? last : 'spotify';
-        const query = (hasSource ? parts.slice(1, -1) : parts.slice(1)).join(' ').trim();
-        return { mode: 'search', query, source };
+    let mode = 'mp4';
+    const first = parts[0].toLowerCase();
+    if (['info', 'mp4', 'mp3', 'm4a', 'thumb', 'thumbnail'].includes(first)) {
+        mode = first === 'thumbnail' ? 'thumb' : first;
+        parts.shift();
     }
 
-    const last = parts[parts.length - 1]?.toLowerCase();
-    const hasSource = SEARCH_SOURCES.includes(last) && parts.length > 1;
-    const source = hasSource ? last : 'spotify';
-    const query = (hasSource ? parts.slice(0, -1) : parts).join(' ').trim();
-    return { mode: 'search', query, source };
+    let quality = 720;
+    let bitrate = 192;
+    const rest = [];
+
+    for (const p of parts) {
+        if (/^(144|240|360|480|720|1080)p?$/i.test(p)) {
+            quality = Number(p.replace(/p$/i, ''));
+        } else if (/^(128|192|256|320)k?$/i.test(p) && mode === 'mp3') {
+            bitrate = Number(p.replace(/k$/i, ''));
+        } else {
+            rest.push(p);
+        }
+    }
+
+    return { mode, query: rest.join(' ').trim(), quality, bitrate };
 }
 
 cmd({
-    pattern: 'allindown',
-    alias: ['aid', 'alldown'],
-    desc: 'All-in-one media info, download, and multi-source search',
+    pattern: 'ytsave',
+    alias: ['yts', 'ytdlp'],
+    desc: 'YouTube info, thumbnail, MP4, MP3, and M4A downloader via yt-dlp + yt-search',
     category: 'downloader',
-    react: '📦',
-    filename: __filename,
+    react: '🎬',
+    filename: __filename
 },
 async (conn, mek, m, { from, text, reply }) => {
     try {
-        const parsed = parseInput(text);
-
-        if (parsed.mode === 'help') {
+        const { mode, query, quality, bitrate } = parseYtsaveArgs(text);
+        if (mode === 'help' || !query) {
             return reply(
                 'Usage:\n' +
-                '• .allindown <url>\n' +
-                '• .allindown info <url>\n' +
-                '• .allindown search <query> [spotify|youtube|applemusic|tiktok|sfile]\n' +
-                '• .allindown multi <query>\n' +
-                '• .allindown decode <forceUrl>'
+                '• .ytsave <url or name> [720p|480p|1080p]\n' +
+                '• .ytsave mp3 <url or name> [192]\n' +
+                '• .ytsave m4a <url or name>\n' +
+                '• .ytsave info <url or name>\n' +
+                '• .ytsave thumb <url or name>'
             );
         }
 
         await conn.sendMessage(from, { react: { text: '⏳', key: mek.key } }).catch(() => {});
+        const id = await resolveVideoId(query);
+        if (!id) throw new Error('No YouTube video found.');
 
-        if (parsed.mode === 'decode') {
-            const decoded = decodeForceDownloadUrl(parsed.url);
+        const info = await getYtInfo(id);
+        const title = info?.title || 'YouTube Media';
+        const channel = info?.channel || info?.uploader || 'Unknown';
+        const duration = info?.duration || 0;
+        const thumb = info?.thumbnail || '';
+
+        if (mode === 'info') {
+            const qualities = getQualities(info).map((h) => `${h}p`);
             await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }).catch(() => {});
-            return reply(`🔓 *Decoded URL*\n${decoded || 'Could not decode URL.'}`);
+            return reply(
+                `*${title}*\n` +
+                `• Channel: ${channel}\n` +
+                `• Duration: ${duration}s\n` +
+                `• Qualities: ${qualities.join(', ') || 'N/A'}\n` +
+                `• URL: https://www.youtube.com/watch?v=${id}`
+            );
         }
 
-        if (parsed.mode === 'info') {
-            const info = await fetchInfo(parsed.url);
-            const caption =
-                `*${info.title || 'Media Info'}*\n` +
-                `Platform: ${info.platform || 'N/A'}\n` +
-                `Uploader: ${info.uploader || 'N/A'}\n` +
-                `Duration: ${info.durationLabel || info.duration || 'N/A'}`;
-
-            const bestAudio = info.directUrls.find((o) => /mp3|m4a|audio/i.test(`${o.kind} ${o.ext}`));
-            const bestVideo = info.directUrls.find((o) => /mp4|video/i.test(`${o.kind} ${o.ext}`));
-            const chosen = bestVideo || bestAudio || info.directUrls[0];
-
-            if (chosen?.directUrl) {
-                const mediaUrl = chosen.decodedCdnUrl || chosen.directUrl;
-                const buf = await fetchBuffer(mediaUrl).catch(() => null);
-                const isAudio = /mp3|m4a|audio/i.test(`${chosen.kind} ${chosen.ext}`);
-
-                if (isAudio) {
-                    await conn.sendMessage(from, {
-                        audio: buf || { url: mediaUrl },
-                        mimetype: 'audio/mpeg',
-                        ptt: false,
-                    }, { quoted: mek });
-                } else {
-                    await conn.sendMessage(from, {
-                        video: buf || { url: mediaUrl },
-                        mimetype: 'video/mp4',
-                        caption: `${caption}\nFormat: ${chosen.label || chosen.ext || 'MP4'}`,
-                    }, { quoted: mek });
-                }
-                await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }).catch(() => {});
-                return;
-            }
-
+        if (mode === 'thumb') {
+            const thumbs = (info?.thumbnails || []).filter((t) => t?.url);
+            const best = thumbs.sort((a, b) => (Number(b.width) || 0) - (Number(a.width) || 0))[0]?.url || thumb;
+            if (!best) throw new Error('Thumbnail not found.');
+            await conn.sendMessage(from, { image: { url: best }, caption: `*${title}*` }, { quoted: mek });
             await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }).catch(() => {});
-            return reply(caption);
+            return;
         }
 
-        if (parsed.mode === 'multi') {
-            if (!parsed.query) throw new Error('Query is required.');
-            const sources = ['spotify', 'youtube', 'applemusic'];
-            const sections = [];
+        const file = await downloadWithYtDlp(id, mode, quality, bitrate);
 
-            for (const src of sources) {
-                try {
-                    const res = await fetchSearch(parsed.query, src);
-                    const top = res.results.slice(0, 3).map((r, i) => `${i + 1}. ${r.title || r.name || 'Result'}`);
-                    sections.push(`*${src.toUpperCase()}* (${res.results.length})\n${top.join('\n') || 'No results'}`);
-                } catch (err) {
-                    sections.push(`*${src.toUpperCase()}*\nError: ${err?.message || err}`);
-                }
-            }
-
-            await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }).catch(() => {});
-            return reply(`🔎 *Multi Search:* ${parsed.query}\n\n${sections.join('\n\n')}`);
+        if (mode === 'mp4') {
+            await conn.sendMessage(from, {
+                video: file.buffer,
+                mimetype: 'video/mp4',
+                fileName: file.fileName,
+                caption: `*${title}*\nChannel: ${channel}\nQuality: ${quality}p`
+            }, { quoted: mek });
+        } else if (mode === 'mp3') {
+            await conn.sendMessage(from, {
+                audio: file.buffer,
+                mimetype: 'audio/mpeg',
+                fileName: file.fileName
+            }, { quoted: mek });
+        } else {
+            await conn.sendMessage(from, {
+                audio: file.buffer,
+                mimetype: 'audio/mp4',
+                fileName: file.fileName
+            }, { quoted: mek });
         }
-
-        if (!parsed.query) throw new Error('Query is required.');
-        const res = await fetchSearch(parsed.query, parsed.source);
-        const lines = res.results.slice(0, 10).map((item, idx) => {
-            const title = item.title || item.name || 'Untitled';
-            const artist = item.artist || item.channel || item.uploader || '';
-            const duration = item.duration || item.durationLabel || '';
-            const link = item.url || item.link || '';
-            return `${idx + 1}. *${title}*${artist ? ` — ${artist}` : ''}${duration ? ` (${duration})` : ''}${link ? `\n${link}` : ''}`;
-        });
 
         await conn.sendMessage(from, { react: { text: '✅', key: mek.key } }).catch(() => {});
-        return reply(`🔎 *${res.source.toUpperCase()} Search:* ${parsed.query}\n\n${lines.join('\n\n') || 'No results found.'}`);
     } catch (err) {
         await conn.sendMessage(from, { react: { text: '❌', key: mek.key } }).catch(() => {});
         return reply(`❌ ${err?.message || err}`);
